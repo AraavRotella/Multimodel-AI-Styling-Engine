@@ -1,6 +1,11 @@
 [build]
 builder = "nixpacks"
-buildCommand = "pip install -r /app/requirements.txt"
 
 [deploy]
-startCommand = "pip install -r /app/requirements.txt && uvicorn main:app --host 0.0.0.0 --port $PORT"
+# Dependencies are installed once at build time (nixpacks installs
+# requirements.txt automatically); reinstalling them on every start made
+# boots slow enough to fail.
+startCommand = "uvicorn main:app --host 0.0.0.0 --port $PORT"
+healthcheckPath = "/health"
+healthcheckTimeout = 300
+restartPolicyType = "ON_FAILURE"
