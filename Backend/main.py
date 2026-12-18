@@ -47,17 +47,34 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+CLIP_MODEL_ID = "openai/clip-vit-base-patch32"
+
 try:
     print("Initializing Foundation Vision-Language Model (CLIP)...")
+    # Load CLIP once and share it between the zero-shot classifier and the
+    # embedding code. Loading it twice doubles memory (~600 MB per copy), which
+    # is enough to get the service killed on small Railway instances.
+    vector_processor = CLIPProcessor.from_pretrained(CLIP_MODEL_ID)
+    vector_model = CLIPModel.from_pretrained(CLIP_MODEL_ID)
+    vector_model.eval()
     vision_classifier = pipeline(
         "zero-shot-image-classification",
-        model="openai/clip-vit-base-patch32"
+        model=vector_model,
+        tokenizer=vector_processor.tokenizer,
+        image_processor=vector_processor.image_processor,
     )
-    vector_processor = CLIPProcessor.from_pretrained("openai/clip-vit-base-patch32")
-    vector_model = CLIPModel.from_pretrained("openai/clip-vit-base-patch32")
     print("Model pipeline successfully loaded into memory!")
 except Exception as e:
     print(f"Severe Error initializing machine learning pipeline: {e}")
+
+
+# ==========================================
+# HEALTH CHECK
+# ==========================================
+
+@app.get("/health")
+async def health():
+    return {"status": "ok"}
 
 
 # ==========================================

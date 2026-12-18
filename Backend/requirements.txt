@@ -1,3 +1,8 @@
+# CPU-only PyTorch: Railway has no GPU, and the default Linux wheels bundle
+# several GB of CUDA libraries that bloat the image past Railway's size limit.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch
+torchvision
 fastapi
 uvicorn
 python-multipart
@@ -7,6 +12,4 @@ pillow-heif
 python-dotenv
 supabase
 numpy
-torch
-torchvision
 google-genai
