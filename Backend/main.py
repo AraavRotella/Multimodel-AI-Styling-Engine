@@ -3,10 +3,9 @@ import os
 import hashlib
 import threading
 from fastapi import FastAPI, File, UploadFile, HTTPException
-from fastapi.concurrency import run_in_threadpool
 from PIL import Image
 from dotenv import load_dotenv
-from supabase import create_client, Client
+from supabase import create_client, Client, ClientOptions
 import numpy as np
 from google import genai
 import json
@@ -28,7 +27,12 @@ SUPABASE_KEY = os.getenv("SUPABASE_KEY")
 if not SUPABASE_URL or not SUPABASE_KEY:
     raise RuntimeError("Critical Error: Missing Supabase credentials in .env file.")
 
-supabase_client: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
+# Time out instead of hanging forever if Supabase is slow or paused.
+supabase_client: Client = create_client(
+    SUPABASE_URL,
+    SUPABASE_KEY,
+    options=ClientOptions(postgrest_client_timeout=15, storage_client_timeout=60),
+)
 gemini_client = genai.Client(api_key=GOOGLE_API_KEY)
 
 from fastapi.middleware.cors import CORSMiddleware
@@ -129,8 +133,11 @@ def format_item(item):
 # UPLOAD ENDPOINT
 # ==========================================
 
+# Endpoints that call blocking clients (Supabase, Gemini, CLIP) are plain
+# `def`: FastAPI runs them in a thread pool, so one slow call can't freeze the
+# event loop and with it /health and every other request.
 @app.post("/upload-image/")
-async def receive_image(files: List[UploadFile] = File(...)):
+def receive_image(files: List[UploadFile] = File(...)):
     results = []
     
     for file in files:
@@ -141,7 +148,7 @@ async def receive_image(files: List[UploadFile] = File(...)):
             results.append({"file": filename, "error": "Not an image, skipped"})
             continue
 
-        raw_img_bytes = await file.read()
+        raw_img_bytes = file.file.read()
         file_size = len(raw_img_bytes)
         file_hash = hashlib.sha256(raw_img_bytes).hexdigest()
 
@@ -162,7 +169,7 @@ async def receive_image(files: List[UploadFile] = File(...)):
         pil_image = Image.open(virtual_file)
 
         try:
-            raw_embedding = await run_in_threadpool(embed_image, pil_image)
+            raw_embedding = embed_image(pil_image)
         except Exception as model_err:
             results.append({"file": filename, "error": f"Image analysis unavailable: {model_err}"})
             continue
@@ -293,7 +300,7 @@ async def receive_image(files: List[UploadFile] = File(...)):
 # ==========================================
 
 @app.get("/generate-outfit/{item_id}")
-async def generate_outfit(item_id: int):
+def generate_outfit(item_id: int):
 
     # Step 1: fetch embedding
     result = supabase_client.table("Items").select("*").eq("id", item_id).execute()
@@ -372,7 +379,7 @@ async def generate_outfit(item_id: int):
     return outfit
 
 @app.get("/wardrobe/")
-async def get_wardrobe():
+def get_wardrobe():
     try:
         result = supabase_client.table("Items").select("*").execute()
         return {"items": result.data}
