@@ -279,7 +279,7 @@ body {
   font-size: 13px;
   font-weight: 600;
   color: var(--text-bright);
-  text-transform: capitalize;
+ 
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -287,7 +287,7 @@ body {
 .card-sub {
   font-size: 13px;
   color: var(--text-dim);
-  text-transform: capitalize;
+ 
   margin-top: 2px;
 }
 
@@ -469,7 +469,7 @@ body {
   font-family: 'Playfair Display', serif;
   font-size: 18px;
   color: #fff;
-  text-transform: capitalize;
+ 
 }
 .outfit-pieces-label {
   font-size: 13px;
@@ -524,7 +524,7 @@ body {
   font-weight: 600;
   color: var(--text-bright);
   margin-bottom: 5px;
-  text-transform: capitalize;
+ 
 }
 .outfit-piece-reason {
   font-size: 13px;
