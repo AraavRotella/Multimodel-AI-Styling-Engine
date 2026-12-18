@@ -1,14 +1,13 @@
 import io
 import os
 import hashlib
+import threading
 from fastapi import FastAPI, File, UploadFile, HTTPException
-from transformers import pipeline, CLIPProcessor, CLIPModel
+from fastapi.concurrency import run_in_threadpool
 from PIL import Image
 from dotenv import load_dotenv
 from supabase import create_client, Client
 import numpy as np
-import torch
-import torch.nn.functional as F
 from google import genai
 import json
 from pillow_heif import register_heif_opener
@@ -49,23 +48,50 @@ app.add_middleware(
 
 CLIP_MODEL_ID = "openai/clip-vit-base-patch32"
 
-try:
-    print("Initializing Foundation Vision-Language Model (CLIP)...")
-    # Load CLIP once and share it between the zero-shot classifier and the
-    # embedding code. Loading it twice doubles memory (~600 MB per copy), which
-    # is enough to get the service killed on small Railway instances.
-    vector_processor = CLIPProcessor.from_pretrained(CLIP_MODEL_ID)
-    vector_model = CLIPModel.from_pretrained(CLIP_MODEL_ID)
-    vector_model.eval()
-    vision_classifier = pipeline(
-        "zero-shot-image-classification",
-        model=vector_model,
-        tokenizer=vector_processor.tokenizer,
-        image_processor=vector_processor.image_processor,
-    )
-    print("Model pipeline successfully loaded into memory!")
-except Exception as e:
-    print(f"Severe Error initializing machine learning pipeline: {e}")
+# CLIP (and PyTorch itself) is only needed to analyse uploaded photos. Loading
+# it at import time meant the server couldn't answer anything, health checks
+# included, until ~1 GB of model was downloaded and in memory, which fails on
+# small Railway plans. Load it on the first upload instead; the wardrobe and
+# outfit endpoints never touch it.
+_clip = None
+_clip_lock = threading.Lock()
+
+
+def get_clip():
+    """Return (processor, model, zero-shot classifier), loading them once."""
+    global _clip
+    if _clip is None:
+        with _clip_lock:
+            if _clip is None:
+                print("Loading CLIP for image analysis...")
+                from transformers import pipeline, CLIPProcessor, CLIPModel
+
+                processor = CLIPProcessor.from_pretrained(CLIP_MODEL_ID)
+                model = CLIPModel.from_pretrained(CLIP_MODEL_ID)
+                model.eval()
+                # Share the one model between classification and embeddings.
+                classifier = pipeline(
+                    "zero-shot-image-classification",
+                    model=model,
+                    tokenizer=processor.tokenizer,
+                    image_processor=processor.image_processor,
+                )
+                _clip = (processor, model, classifier)
+                print("CLIP loaded.")
+    return _clip
+
+
+def embed_image(pil_image) -> list:
+    import torch
+    import torch.nn.functional as F
+
+    processor, model, _ = get_clip()
+    with torch.no_grad():
+        inputs = processor(images=pil_image, return_tensors="pt")
+        vision_outputs = model.vision_model(**inputs)
+        projected = model.visual_projection(vision_outputs.pooler_output)
+        embedding_vector = F.normalize(projected, dim=-1)
+    return embedding_vector[0].detach().numpy().flatten().tolist()
 
 
 # ==========================================
@@ -135,13 +161,12 @@ async def receive_image(files: List[UploadFile] = File(...)):
         virtual_file = io.BytesIO(raw_img_bytes)
         pil_image = Image.open(virtual_file)
 
-        with torch.no_grad():
-            inputs = vector_processor(images=pil_image, return_tensors="pt")
-            vision_outputs = vector_model.vision_model(**inputs)
-            image_features = vision_outputs.pooler_output
-            projected = vector_model.visual_projection(image_features)
-            embedding_vector = F.normalize(projected, dim=-1)
-            raw_embedding = embedding_vector[0].detach().numpy().flatten().tolist()
+        try:
+            raw_embedding = await run_in_threadpool(embed_image, pil_image)
+        except Exception as model_err:
+            results.append({"file": filename, "error": f"Image analysis unavailable: {model_err}"})
+            continue
+        vision_classifier = get_clip()[2]
 
         if len(raw_embedding) != 512:
             results.append({"file": filename, "error": "Embedding dimension error"})
