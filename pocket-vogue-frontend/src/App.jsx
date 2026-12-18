@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import "./design.css";
 import TripPlanner from "./TripPlanner";
+import WeekView from "./WeekView";
 import "./desktop.css";
 import { prepareItem } from "./planner";
 import { HangerIcon, UploadIcon } from "./icons";
@@ -23,12 +24,22 @@ const TABS = [
     ),
   },
   {
-    id: "plan",
-    label: "Plan",
+    id: "week",
+    label: "Week",
     icon: (
       <>
         <rect x="4" y="5" width="16" height="15" rx="2.5" />
         <path d="M4 10h16M9 3v4M15 3v4" />
+      </>
+    ),
+  },
+  {
+    id: "plan",
+    label: "Plan",
+    icon: (
+      <>
+        <rect x="4" y="7" width="16" height="13" rx="2.5" />
+        <path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M9 11v5M15 11v5" />
       </>
     ),
   },
@@ -74,7 +85,7 @@ export default function App() {
   // `?tab=plan` is used by the installed app's home-screen shortcut.
   const [screen, setScreen] = useState(() => {
     const tab = new URLSearchParams(window.location.search).get("tab");
-    return ["wardrobe", "plan", "upload"].includes(tab) ? tab : "wardrobe";
+    return ["wardrobe", "week", "plan", "upload"].includes(tab) ? tab : "wardrobe";
   });
   const [items, setItems] = useState([]);
   const [currentIdx, setCurrentIdx] = useState(0);
@@ -474,6 +485,10 @@ export default function App() {
         )}
 
         {/* PLAN SCREEN */}
+        {screen === "week" && (
+          <WeekView items={items} onAddItems={() => setScreen("upload")} />
+        )}
+
         {screen === "plan" && (
           <TripPlanner items={items} onAddItems={() => setScreen("upload")} />
         )}

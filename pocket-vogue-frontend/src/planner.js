@@ -409,9 +409,10 @@ export function buildPlan({ items, days, trip, capacity }) {
     const notes = [BAND_ADVICE[day.band]];
     if (day.rainy) {
       const spare = pool.find((p) => p.cat === "outer");
-      if (outfit.outer) notes.push("Rain expected — your outer layer has you covered.");
-      else if (spare) notes.push(`Rain expected — keep the ${spare.name} handy.`);
-      else notes.push(`Rain expected and there's no jacket ${trip ? "in your bag" : "in your wardrobe"} — bring an umbrella.`);
+      const wet = day.weather?.snow ? "Snow" : "Rain";
+      if (outfit.outer) notes.push(`${wet} expected — your outer layer has you covered.`);
+      else if (spare) notes.push(`${wet} expected — keep the ${spare.name} handy.`);
+      else notes.push(`${wet} expected and there's no jacket ${trip ? "in your bag" : "in your wardrobe"} — bring an umbrella.`);
     }
     if (day.need - total > 2.5) {
       notes.push("Colder than your wardrobe handles well — consider adding a warm layer.");
