@@ -1,0 +1,177 @@
+/* ==========================================
+   DESKTOP LAYOUTS (≥ 1024px)
+   Phones keep the single-column app; wide screens get layouts that use the
+   space: wardrobe browser, side-by-side planner, two-column upload/outfit.
+   ========================================== */
+
+/* Elements that only exist for the desktop layouts. */
+.wardrobe-all, .pv-placeholder, .upload-empty { display: none; }
+
+/* Mobile structure for the new wrappers (keeps the old flow). */
+.wardrobe-body, .wardrobe-feature { flex: 1; display: flex; flex-direction: column; }
+.upload-side { flex: 1; display: flex; flex-direction: column; gap: 18px; }
+.pv-layout { display: flex; flex-direction: column; gap: 20px; }
+
+@media (min-width: 1024px) {
+  .app { max-width: 1280px; padding: 0 40px; }
+  /* The bar stays opaque and runs edge to edge, so content never shows
+     through it or beside it when scrolled. */
+  .nav {
+    padding-left: 0;
+    padding-right: 0;
+    background: #08080a;
+    box-shadow: 0 0 0 100vmax #08080a;
+    clip-path: inset(0 -100vmax);
+  }
+
+  /* ---------- Wardrobe: featured piece + every piece ---------- */
+  .wardrobe-header { padding: 48px 0 0; }
+  .wardrobe-body {
+    display: grid;
+    grid-template-columns: 360px minmax(0, 1fr);
+    gap: 56px;
+    align-items: start;
+    padding: 32px 0 64px;
+  }
+  .wardrobe-feature { position: sticky; top: 104px; }
+  .wardrobe-feature .carousel-area { padding: 0 0 16px; overflow: visible; }
+  .wardrobe-feature .carousel-track { height: 460px; margin-bottom: 16px; }
+  .wardrobe-feature .carousel-item.pos-center { width: 360px; height: 460px; }
+  /* The grid replaces the side cards on desktop. */
+  .wardrobe-feature .carousel-item:not(.pos-center) { visibility: hidden; opacity: 0; }
+  .wardrobe-feature .generate-btn { margin: 0; width: 100%; max-width: none; }
+
+  .wardrobe-all { display: block; }
+  .wardrobe-all-title { font-size: 15px; font-weight: 600; color: var(--text-bright); margin-bottom: 16px; }
+  .wardrobe-grid {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+    gap: 12px;
+  }
+  .wardrobe-tile {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px 8px 12px;
+    border-radius: 16px;
+    border: 1px solid transparent;
+    background: transparent;
+    cursor: pointer;
+    text-align: left;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+  .wardrobe-tile:hover { background: var(--surface); border-color: var(--border); }
+  .wardrobe-tile.on { background: rgba(212,165,116,0.07); border-color: rgba(212,165,116,0.55); }
+  .wardrobe-tile-img {
+    aspect-ratio: 1;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #141416;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .wardrobe-tile-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .wardrobe-tile-name { font-size: 14px; font-weight: 500; color: var(--text-bright); line-height: 1.35; }
+  .wardrobe-tile-sub { font-size: 13px; color: var(--text-dim); }
+
+  .empty-wardrobe { min-height: 60vh; }
+
+  /* ---------- Outfit: the base piece beside the picks ----------
+     Floats keep the anchor and the vibe stacked on the left while the
+     picks flow on the right, whatever their source order. */
+  .outfit-inner { display: flow-root; padding: 40px 0 64px; }
+  .outfit-inner > * { margin-bottom: 20px; }
+  .back-btn { display: flex; }
+  .outfit-anchor, .outfit-vibe { float: left; clear: left; width: 340px; }
+  .outfit-pieces-label, .outfit-pieces { margin-left: 396px; }
+  .outfit-anchor {
+    flex-direction: column;
+    align-items: stretch;
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+  .outfit-anchor-thumb { width: 100%; height: auto; aspect-ratio: 4 / 5; border-radius: 20px; }
+  .outfit-anchor-thumb .thumb-icon { width: 30%; height: 30%; }
+  .outfit-anchor-name { font-size: 24px; }
+  .outfit-pieces-label { font-size: 15px; color: var(--text-bright); }
+  .outfit-pieces {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 16px;
+  }
+  .outfit-piece { padding: 14px; gap: 18px; align-items: center; }
+  .outfit-piece-thumb { width: 112px; height: 112px; flex-shrink: 0; border-radius: 12px; }
+  .outfit-piece-name { font-size: 15px; }
+
+  /* ---------- Upload: drop zone beside the selection ---------- */
+  .upload-screen {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 48px;
+    row-gap: 28px;
+    align-content: start;
+    padding: 48px 0 64px;
+  }
+  .upload-screen > div:first-child { grid-column: 1 / -1; }
+  .upload-title { font-size: 30px; }
+  button.upload-dropzone { grid-column: 1; min-height: 380px; justify-content: center; }
+  .upload-side { grid-column: 2; }
+  .upload-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 300px;
+    padding: 32px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--text-dim);
+  }
+  .upload-grid { grid-template-columns: repeat(3, 1fr); }
+  .upload-submit-btn { margin-top: 0; }
+
+  /* ---------- Planner: form sidebar + plan ---------- */
+  .planner-screen { max-width: none; padding: 48px 0 64px; }
+  .pv-head { padding: 0; }
+  .pv-layout {
+    display: grid;
+    grid-template-columns: 400px minmax(0, 1fr);
+    gap: 40px;
+    align-items: start;
+  }
+  .pv-placeholder {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 32px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+  }
+  .pv-placeholder .pv-sub { max-width: 60ch; font-size: 14px; }
+  .pv-coverage { display: flex; flex-direction: column; gap: 12px; }
+  .pv-coverage ul { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .pv-coverage li {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 16px;
+    border-radius: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--text-mid);
+  }
+  .pv-coverage strong { font-size: 24px; font-weight: 600; color: #fff; font-variant-numeric: tabular-nums; }
+  .pv-coverage .pv-link { display: inline; padding: 0; }
+
+  .pv-result { scroll-margin-top: 96px; }
+  .pv-pack-items { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pv-days { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .pv-outfit { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+}

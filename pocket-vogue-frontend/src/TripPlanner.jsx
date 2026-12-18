@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { buildPlan, CAT_LABEL, CATS, CLIMATES, OCCASIONS } from "./planner";
+import { buildPlan, CAT_LABEL, CATS, CLIMATES, OCCASIONS, prepareItem } from "./planner";
 import {
   addDays,
   currentPosition,
@@ -54,6 +54,8 @@ function Thumb({ piece, size = "md" }) {
     </div>
   );
 }
+
+const sentence = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
 export default function TripPlanner({ items, onAddItems }) {
   const today = toISODate(new Date());
@@ -175,6 +177,12 @@ export default function TripPlanner({ items, onAddItems }) {
     [items, submitted],
   );
 
+  const coverage = useMemo(() => {
+    const counts = { top: 0, bottom: 0, outer: 0, shoes: 0 };
+    for (const it of items) counts[prepareItem(it).cat] += 1;
+    return counts;
+  }, [items]);
+
   const endDate = addDays(startDate, numDays - 1);
   const beyondForecast = endDate > addDays(today, FORECAST_DAYS - 1);
 
@@ -205,7 +213,8 @@ export default function TripPlanner({ items, onAddItems }) {
         <p className="pv-sub">Day-by-day looks for the weather, the occasion and what you can carry.</p>
       </header>
 
-      <section className="pv-card">
+      <div className="pv-layout">
+      <section className="pv-card pv-form">
         {/* WHERE */}
         <div className="pv-field">
           <label className="pv-label" htmlFor="pv-place">
@@ -382,7 +391,35 @@ export default function TripPlanner({ items, onAddItems }) {
         </button>
       </section>
 
-      {/* RESULTS */}
+      {/* RESULTS (desktop: before planning, show what the planner has to work with) */}
+      {!plan && (
+        <aside className="pv-placeholder" aria-label="Wardrobe overview">
+          <h2 className="pv-h2">Your plan appears here</h2>
+          <p className="pv-sub">
+            Pick a place, dates and an occasion, then plan. Each day gets an outfit for its forecast,
+            and with a bag you also get a packing list that fits it.
+          </p>
+          <div className="pv-coverage">
+            <h3 className="pv-h3">What the planner can use</h3>
+            <ul>
+              {CATS.map((cat) => (
+                <li key={cat}>
+                  <span>{CAT_LABEL[cat]}</span>
+                  <strong>{coverage[cat]}</strong>
+                </li>
+              ))}
+            </ul>
+            {CATS.filter((c) => c !== "outer" && !coverage[c]).map((c) => (
+              <p key={c} className="pv-note">
+                No {CAT_LABEL[c].toLowerCase()} yet: outfits will be missing them.{" "}
+                <button className="pv-link" onClick={onAddItems}>
+                  Add some
+                </button>
+              </p>
+            ))}
+          </div>
+        </aside>
+      )}
       {plan && (
         <section className="pv-result" ref={resultRef}>
           <div className="pv-result-head">
@@ -433,7 +470,7 @@ export default function TripPlanner({ items, onAddItems }) {
                       {pieces.map((p) => (
                         <div key={p.id} className="pv-pack-item">
                           <Thumb piece={p} size="sm" />
-                          <span className="pv-pack-name">{p.name}</span>
+                          <span className="pv-pack-name">{sentence(p.name)}</span>
                           <span className="pv-pack-wears">×{p.wears}</span>
                         </div>
                       ))}
@@ -482,7 +519,7 @@ export default function TripPlanner({ items, onAddItems }) {
                     {pieces.map((p) => (
                       <div key={p.cat} className="pv-piece">
                         <Thumb piece={p} />
-                        <span className="pv-piece-name">{p.name}</span>
+                        <span className="pv-piece-name">{sentence(p.name)}</span>
                       </div>
                     ))}
                   </div>
@@ -493,6 +530,7 @@ export default function TripPlanner({ items, onAddItems }) {
           </ol>
         </section>
       )}
+      </div>
     </div>
   );
 }

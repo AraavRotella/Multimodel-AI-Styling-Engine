@@ -1,6 +1,8 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import "./design.css";
 import TripPlanner from "./TripPlanner";
+import "./desktop.css";
+import { prepareItem } from "./planner";
 import { HangerIcon, UploadIcon } from "./icons";
 
 const API_BASE = "https://multimodel-ai-styling-engine-production.up.railway.app";
@@ -42,11 +44,29 @@ const TABS = [
   },
 ];
 
+const MATERIALS = [
+  ["cotton", "Cotton"],
+  ["denim", "Denim"],
+  ["leather", "Leather or suede"],
+  ["wool", "Wool knit"],
+  ["synthetic", "Technical fabric"],
+  ["linen", "Linen or silk"],
+];
+
+const capitalize = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+
+// Short, readable labels ("Charcoal button-up shirt", "Wool knit") from the
+// classifier's long prompts ("a photo of a button-up collared shirt", …).
 function formatItem(item) {
+  const p = prepareItem(item);
+  const material =
+    MATERIALS.find(([k]) => (item.material || "").includes(k))?.[1] ||
+    capitalize(cleanLabel(item.material, "clothing made of "));
   return {
-    type: cleanLabel(item.clothing_type, "a photo of "),
+    type: capitalize(p.name),
     color: cleanLabel(item.color, "", " item of clothing"),
-    material: cleanLabel(item.material, "clothing made of "),
+    material,
+    detail: item.has_graphic ? `${material} · Graphic print` : material,
   };
 }
 
@@ -287,7 +307,8 @@ export default function App() {
                 </button>
               </div>
             ) : (
-              <>
+              <div className="wardrobe-body">
+                <div className="wardrobe-feature">
                 <div className="carousel-area">
                   <div
                     className="carousel-track"
@@ -328,7 +349,7 @@ export default function App() {
                           )}
                           <span className="card-footer">
                             <span className="card-type">{fmt.type}</span>
-                            <span className="card-sub">{fmt.color} · {fmt.material}</span>
+                            <span className="card-sub">{fmt.detail}</span>
                           </span>
                         </button>
                       );
@@ -355,7 +376,38 @@ export default function App() {
                 >
                   Style an outfit around this
                 </button>
-              </>
+                </div>
+
+                {/* Desktop: browse every piece at once; pick one to feature it. */}
+                <section className="wardrobe-all" aria-label="All pieces">
+                  <h2 className="wardrobe-all-title">All pieces</h2>
+                  <ul className="wardrobe-grid">
+                    {items.map((item, idx) => {
+                      const fmt = formatItem(item);
+                      return (
+                        <li key={item.id}>
+                          <button
+                            type="button"
+                            className={`wardrobe-tile ${idx === currentIdx ? "on" : ""}`}
+                            aria-pressed={idx === currentIdx}
+                            onClick={() => setCurrentIdx(idx)}
+                          >
+                            <span className="wardrobe-tile-img">
+                              {item.image_url ? (
+                                <img src={item.image_url} alt="" width="160" height="160" loading="lazy" />
+                              ) : (
+                                <HangerIcon className="icon thumb-icon" />
+                              )}
+                            </span>
+                            <span className="wardrobe-tile-name">{fmt.type}</span>
+                            <span className="wardrobe-tile-sub">{fmt.detail}</span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              </div>
             )}
           </div>
         )}
@@ -402,7 +454,7 @@ export default function App() {
                       </div>
                       <div>
                         <p className="outfit-piece-name">
-                          {piece.item || (matched && formatItem(matched).type)}
+                          {matched ? formatItem(matched).type : piece.item}
                         </p>
                         <p className="outfit-piece-reason">{piece.reason}</p>
                       </div>
@@ -457,7 +509,8 @@ export default function App() {
               <span className="upload-dropzone-hint">JPG, PNG, WEBP or HEIC. Pick as many as you like.</span>
             </button>
 
-            {files.length > 0 && (
+            <div className="upload-side">
+            {files.length > 0 ? (
               <div className="upload-grid">
                 {files.map((f, i) => (
                   <div key={i} className="upload-thumb">
@@ -472,6 +525,11 @@ export default function App() {
                   </div>
                 ))}
               </div>
+            ) : (
+              <p className="upload-empty">
+                Photos you choose show up here. Each one is tagged with its type, colour and
+                material, then added to your wardrobe.
+              </p>
             )}
 
             <div role="status" aria-live="polite">
@@ -494,6 +552,7 @@ export default function App() {
                 ? `Analyze ${files.length} item${files.length > 1 ? "s" : ""}`
                 : "Select photos first"}
             </button>
+            </div>
           </div>
         )}
         </main>
