@@ -1,7 +1,7 @@
 // Pocket Vogue service worker: makes the app installable and lets the shell
 // open offline. Only same-origin GETs are handled; the wardrobe API, weather
 // and image hosts always go straight to the network.
-const CACHE = "pv-shell-v1";
+const CACHE = "pv-shell-v2";
 const SHELL = ["/", "/manifest.webmanifest", "/favicon.svg", "/icon-192.png", "/icon-512.png"];
 
 self.addEventListener("install", (event) => {

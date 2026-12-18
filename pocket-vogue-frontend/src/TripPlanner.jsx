@@ -6,12 +6,14 @@ import {
   fetchForecast,
   FORECAST_DAYS,
   formatTemp,
-  parseISODate,
   searchPlaces,
   toISODate,
   weatherLabel,
 } from "./weather";
-import { HangerIcon, PinIcon, SuitcaseIcon } from "./icons";
+import { PinIcon, SuitcaseIcon } from "./icons";
+import { StarButton, Thumb } from "./shared";
+import { outfitName, sentence, shortDate, usePersistent } from "./util";
+import { savedItemSets } from "./outfits";
 import "./planner.css";
 
 const CAPACITY_PRESETS = [
@@ -20,42 +22,6 @@ const CAPACITY_PRESETS = [
   { label: "Suitcase", value: 20 },
 ];
 const MAX_DAYS = 14;
-
-function usePersistent(key, initial) {
-  const [value, setValue] = useState(() => {
-    try {
-      const raw = localStorage.getItem(key);
-      return raw == null ? initial : JSON.parse(raw);
-    } catch {
-      return initial;
-    }
-  });
-  useEffect(() => {
-    try {
-      localStorage.setItem(key, JSON.stringify(value));
-    } catch {
-      /* private mode: ignore */
-    }
-  }, [key, value]);
-  return [value, setValue];
-}
-
-const shortDate = (iso) =>
-  parseISODate(iso).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
-
-function Thumb({ piece, size = "md" }) {
-  return (
-    <div className={`pv-thumb pv-thumb-${size}`}>
-      {piece.item.image_url ? (
-        <img src={piece.item.image_url} alt={piece.name} loading="lazy" width="120" height="120" />
-      ) : (
-        <HangerIcon className="icon thumb-icon" />
-      )}
-    </div>
-  );
-}
-
-const sentence = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
 export default function TripPlanner({ items, onAddItems }) {
   const today = toISODate(new Date());
@@ -158,6 +124,8 @@ export default function TripPlanner({ items, onAddItems }) {
       capacity,
       placeName: place ? place.name : null,
       missing,
+      // Saved outfits at the time of planning; starring later doesn't reshuffle.
+      favorites: savedItemSets(),
     });
     setBusy(false);
     requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
@@ -173,7 +141,13 @@ export default function TripPlanner({ items, onAddItems }) {
   const plan = useMemo(
     () =>
       submitted &&
-      buildPlan({ items, days: submitted.days, trip: submitted.trip, capacity: submitted.capacity }),
+      buildPlan({
+        items,
+        days: submitted.days,
+        trip: submitted.trip,
+        capacity: submitted.capacity,
+        favorites: submitted.favorites,
+      }),
     [items, submitted],
   );
 
@@ -495,6 +469,12 @@ export default function TripPlanner({ items, onAddItems }) {
                       <p className="pv-day-num">Day {i + 1}</p>
                       <p className="pv-day-date">{shortDate(day.date)}</p>
                     </div>
+                    <StarButton
+                      className="pv-star"
+                      itemIds={pieces.map((p) => p.id)}
+                      name={outfitName(pieces)}
+                      source="plan"
+                    />
                     <div className="pv-wx">
                       <span className="pv-wx-label">{day.weather.estimated ? "Estimate" : wl.text}</span>
                       <span>

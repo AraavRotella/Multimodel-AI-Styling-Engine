@@ -1,6 +1,10 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import "./design.css";
 import TripPlanner from "./TripPlanner";
+import WeekView from "./WeekView";
+import OutfitsView from "./OutfitsView";
+import { StarButton } from "./shared";
+import { useSavedOutfits } from "./outfits";
 import "./desktop.css";
 import { prepareItem } from "./planner";
 import { HangerIcon, UploadIcon } from "./icons";
@@ -23,12 +27,22 @@ const TABS = [
     ),
   },
   {
-    id: "plan",
-    label: "Plan",
+    id: "week",
+    label: "Week",
     icon: (
       <>
         <rect x="4" y="5" width="16" height="15" rx="2.5" />
         <path d="M4 10h16M9 3v4M15 3v4" />
+      </>
+    ),
+  },
+  {
+    id: "plan",
+    label: "Plan",
+    icon: (
+      <>
+        <rect x="4" y="7" width="16" height="13" rx="2.5" />
+        <path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M9 11v5M15 11v5" />
       </>
     ),
   },
@@ -74,12 +88,13 @@ export default function App() {
   // `?tab=plan` is used by the installed app's home-screen shortcut.
   const [screen, setScreen] = useState(() => {
     const tab = new URLSearchParams(window.location.search).get("tab");
-    return ["wardrobe", "plan", "upload"].includes(tab) ? tab : "wardrobe";
+    return ["wardrobe", "outfits", "week", "plan", "upload"].includes(tab) ? tab : "wardrobe";
   });
   const [items, setItems] = useState([]);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [animating, setAnimating] = useState(false);
   const [outfit, setOutfit] = useState(null);
+  const savedOutfits = useSavedOutfits();
   const [outfitAnchor, setOutfitAnchor] = useState(null);
   const [loading, setLoading] = useState(false);
   const [loadingText, setLoadingText] = useState("");
@@ -232,15 +247,39 @@ export default function App() {
     return items.find((i) => i.id === id);
   }
 
-  const activeTab = screen === "outfit" ? "wardrobe" : screen;
+  const activeTab = screen === "outfit" || screen === "outfits" ? "wardrobe" : screen;
+  // The URL also remembers the Outfits view inside Wardrobe.
+  const urlTab = screen === "outfit" ? "wardrobe" : screen;
 
   // Keep ?tab= in the URL so refreshes and shared links land on the same tab.
   useEffect(() => {
     const url = new URL(window.location.href);
-    if (activeTab === "wardrobe") url.searchParams.delete("tab");
-    else url.searchParams.set("tab", activeTab);
+    if (urlTab === "wardrobe") url.searchParams.delete("tab");
+    else url.searchParams.set("tab", urlTab);
     window.history.replaceState(null, "", url);
-  }, [activeTab]);
+  }, [urlTab]);
+
+  const wardrobeHeader = (
+    <div className="wardrobe-header">
+      <h1 className="wardrobe-title">My wardrobe</h1>
+      <div className="wardrobe-switch" role="group" aria-label="Show">
+        <button
+          className={screen === "wardrobe" ? "on" : ""}
+          aria-pressed={screen === "wardrobe"}
+          onClick={() => setScreen("wardrobe")}
+        >
+          Pieces · {items.length}
+        </button>
+        <button
+          className={screen === "outfits" ? "on" : ""}
+          aria-pressed={screen === "outfits"}
+          onClick={() => setScreen("outfits")}
+        >
+          Outfits · {savedOutfits.length}
+        </button>
+      </div>
+    </div>
+  );
 
   return (
     <>
@@ -287,12 +326,7 @@ export default function App() {
         {/* WARDROBE SCREEN */}
         {screen === "wardrobe" && (
           <div className="wardrobe-screen screen-enter" key="wardrobe">
-            <div className="wardrobe-header">
-              <h1 className="wardrobe-title">My wardrobe</h1>
-              <span className="wardrobe-count">
-                {items.length} {items.length === 1 ? "item" : "items"}
-              </span>
-            </div>
+            {wardrobeHeader}
 
             {items.length === 0 ? (
               <div className="empty-wardrobe">
@@ -412,6 +446,18 @@ export default function App() {
           </div>
         )}
 
+        {/* SAVED OUTFITS (Wardrobe → Outfits) */}
+        {screen === "outfits" && (
+          <div className="wardrobe-screen screen-enter" key="outfits">
+            {wardrobeHeader}
+            <OutfitsView
+              items={items}
+              onAddItems={() => setScreen("upload")}
+              onOpenWeek={() => setScreen("week")}
+            />
+          </div>
+        )}
+
         {/* OUTFIT SCREEN */}
         {screen === "outfit" && outfit && (
           <div className="outfit-screen screen-enter" key="outfit">
@@ -434,6 +480,18 @@ export default function App() {
                     <p className="outfit-anchor-name">
                       {formatItem(outfitAnchor).type}
                     </p>
+                    <StarButton
+                      withLabel
+                      className="outfit-star"
+                      itemIds={[
+                        outfitAnchor.id,
+                        ...(outfit.outfit || [])
+                          .map((p) => findOutfitItem(p.id)?.id)
+                          .filter((id) => id != null && id !== outfitAnchor.id),
+                      ]}
+                      name={`Around the ${formatItem(outfitAnchor).type.toLowerCase()}`}
+                      source="ai"
+                    />
                   </div>
                 </div>
               )}
@@ -474,6 +532,10 @@ export default function App() {
         )}
 
         {/* PLAN SCREEN */}
+        {screen === "week" && (
+          <WeekView items={items} onAddItems={() => setScreen("upload")} />
+        )}
+
         {screen === "plan" && (
           <TripPlanner items={items} onAddItems={() => setScreen("upload")} />
         )}

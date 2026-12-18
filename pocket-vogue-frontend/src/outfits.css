@@ -1,0 +1,98 @@
+/* Saved outfits: star button, Outfits view and builder. */
+
+.star-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-width: 40px; height: 40px; padding: 0 10px;
+  border-radius: 12px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text-mid);
+  font: 500 13px 'Inter', sans-serif; cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+.star-btn:hover { color: var(--text-bright); border-color: rgba(212,165,116,0.4); }
+.star-btn.on { color: var(--gold-light); border-color: rgba(212,165,116,0.5); background: rgba(212,165,116,0.08); }
+.star-icon { width: 18px; height: 18px; }
+.star-btn.with-label { padding: 0 14px; }
+
+/* Wardrobe header: Pieces / Outfits switch */
+.wardrobe-switch { display: inline-flex; padding: 3px; gap: 2px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.wardrobe-switch button {
+  border: 0; background: transparent; color: var(--text-mid);
+  font: 500 13px 'Inter', sans-serif; padding: 7px 14px; border-radius: 9px; cursor: pointer;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+.wardrobe-switch button.on { background: rgba(212,165,116,0.14); color: var(--gold-light); }
+.wardrobe-switch button:hover:not(.on) { color: var(--text-bright); }
+
+/* Outfits view */
+.ob-screen { display: flex; flex-direction: column; gap: 18px; padding: 24px 16px 40px; }
+.ob-toolbar { display: flex; flex-direction: column; gap: 14px; }
+.ob-toolbar .pv-sub { margin: 0; max-width: 62ch; }
+.ob-new { margin: 0; width: 100%; }
+.ob-muted { color: var(--text-mid); }
+.ob-undo { font-size: 13px; color: var(--text-mid); }
+
+.ob-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 32px 20px; color: var(--text-bright); font-size: 15px; }
+.ob-empty-icon { width: 28px; height: 28px; color: var(--gold-light); }
+.ob-empty .pv-link { display: inline; padding: 0; }
+
+.ob-grid { list-style: none; display: grid; grid-template-columns: 1fr; gap: 14px; }
+.ob-grid .ob-card { display: grid; grid-template-columns: 112px minmax(0, 1fr); grid-template-areas: "thumbs body" "thumbs actions"; gap: 8px 16px; align-items: start; padding: 14px; }
+.ob-thumbs { grid-area: thumbs; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; aspect-ratio: 1; }
+.ob-thumbs.n2 { grid-template-rows: 1fr; }
+.ob-thumbs.n3 .ob-thumb:first-child { grid-row: span 2; }
+.ob-thumb { display: flex; align-items: center; justify-content: center; border-radius: 8px; overflow: hidden; background: #141416; border: 1px solid var(--border); min-height: 0; }
+.ob-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ob-card-body { grid-area: body; min-width: 0; }
+.ob-name { font-size: 15px; font-weight: 600; color: #fff; overflow-wrap: anywhere; }
+.ob-meta { font-size: 13px; color: var(--gold-light); margin-top: 3px; }
+.ob-pieces { font-size: 13px; color: var(--text-mid); line-height: 1.45; margin-top: 6px; }
+.ob-missing { font-size: 13px; color: var(--text-dim); margin-top: 4px; }
+.ob-actions { grid-area: actions; display: flex; gap: 16px; align-self: end; }
+.ob-actions .pv-link { padding: 4px 0; }
+
+/* Builder */
+.ob-builder { display: flex; flex-direction: column; gap: 18px; }
+.ob-builder-head { display: flex; justify-content: space-between; align-items: center; }
+.ob-cat { border: 0; padding: 0; margin: 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.ob-optional { color: var(--text-dim); font-weight: 400; }
+.ob-options { list-style: none; display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x proximity; overscroll-behavior-x: contain; }
+.ob-options li { flex: 0 0 96px; scroll-snap-align: start; }
+.ob-option {
+  width: 100%; display: flex; flex-direction: column; gap: 6px; padding: 4px;
+  border-radius: 14px; border: 1px solid transparent; background: transparent; cursor: pointer; text-align: left;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.ob-option:hover { background: var(--surface); }
+.ob-option.on { border-color: rgba(212,165,116,0.6); background: rgba(212,165,116,0.08); }
+.ob-option-img { aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: #141416; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; }
+.ob-option-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ob-option-name { font-size: 13px; color: var(--text-mid); line-height: 1.3; padding: 0 2px 2px; }
+.ob-option.on .ob-option-name { color: var(--text-bright); }
+.ob-save { margin: 0; width: 100%; }
+
+/* Star placement on day cards */
+.pv-day-head .pv-star { margin-left: auto; }
+.wk-day { position: relative; }
+.wk-star { position: absolute; top: 14px; right: 14px; }
+.wk-day .wk-wx { margin-right: 52px; }
+
+@media (min-width: 768px) {
+  .ob-screen { padding: 32px 48px 56px; }
+  .ob-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .ob-screen { padding: 32px 0 64px; }
+  .ob-toolbar { flex-direction: row; justify-content: space-between; align-items: center; }
+  .ob-new { width: auto; padding: 14px 28px; flex-shrink: 0; }
+  .ob-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ob-grid .ob-card { grid-template-columns: 1fr; grid-template-areas: "thumbs" "body" "actions"; }
+  .ob-thumbs { width: 100%; }
+  .ob-builder { max-width: 880px; }
+  .ob-options { flex-wrap: wrap; overflow: visible; }
+  .ob-options li { flex-basis: 112px; }
+  .wk-day .wk-wx { margin-right: 0; }
+  .wk-star { top: 20px; right: 20px; }
+}
+
+.wardrobe-header { align-items: center; flex-wrap: wrap; gap: 12px; }
+.outfit-star { margin-top: 14px; }

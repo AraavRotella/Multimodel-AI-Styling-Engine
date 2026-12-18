@@ -1,0 +1,71 @@
+/* "This week" screen. Reuses planner.css; phones first. */
+
+.wk-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 0 4px; }
+
+.wk-place { display: flex; align-items: center; gap: 8px; padding: 0 4px; font-size: 14px; color: var(--text-bright); }
+.wk-place-icon { width: 16px; height: 16px; color: var(--gold-light); }
+.wk-place-name { font-weight: 500; }
+.wk-place .pv-link { margin-left: 4px; }
+.wk-place-edit { display: flex; flex-direction: column; gap: 10px; }
+.wk-place-actions { display: flex; gap: 16px; align-items: center; }
+.wk-muted { color: var(--text-mid); }
+
+.wk-routine { display: flex; flex-direction: column; gap: 10px; padding: 0 4px; }
+.wk-routine > .pv-link { align-self: flex-start; }
+.wk-routine-days { display: flex; flex-direction: column; gap: 12px; }
+.wk-routine-days ul { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.wk-routine-days li { display: flex; flex-direction: column; gap: 6px; }
+.wk-routine-days label { font-size: 13px; color: var(--text-mid); }
+
+.wk-loading { font-size: 14px; color: var(--text-mid); padding: 24px 4px; }
+
+.wk-days { list-style: none; display: flex; flex-direction: column; gap: 14px; }
+.wk-day { display: flex; flex-direction: column; gap: 14px; }
+.wk-day.today { border-color: rgba(212,165,116,0.45); }
+.wk-day.today .wk-day-name { color: var(--gold-light); }
+
+.wk-day-info {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: "name wx" "occ occ";
+  gap: 10px 12px;
+  align-items: center;
+}
+.wk-day-info > div { grid-area: name; }
+.wk-day-name { font-size: 17px; font-weight: 600; color: #fff; }
+.wk-day-date { font-size: 13px; color: var(--text-mid); margin-top: 2px; }
+.wk-wx { grid-area: wx; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; }
+.wk-wx-temp { font-size: 15px; font-weight: 600; color: var(--text-bright); font-variant-numeric: tabular-nums; }
+.wk-wx-text { font-size: 13px; color: var(--text-mid); }
+.wk-occ { grid-area: occ; }
+.wk-occ.changed { border-color: rgba(212,165,116,0.45); }
+
+.wk-outfit { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.wk-piece { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.wk-piece-name { font-size: 13px; color: var(--text-mid); line-height: 1.3; overflow-wrap: anywhere; }
+.wk-note { font-size: 13px; color: var(--text-dim); line-height: 1.45; }
+
+@media (min-width: 1024px) {
+  .wk-head { padding: 0; }
+  .wk-place, .wk-routine { padding: 0; }
+  .wk-place-edit { max-width: 520px; }
+  .wk-routine-days ul { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+
+  .wk-day {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    grid-template-areas: "info outfit" "info note";
+    gap: 12px 32px;
+    padding: 22px 24px;
+  }
+  .wk-day-info {
+    grid-area: info;
+    grid-template-columns: 1fr;
+    grid-template-areas: "name" "wx" "occ";
+    align-content: start;
+  }
+  .wk-wx { align-items: flex-start; text-align: left; }
+  .wk-outfit { grid-area: outfit; grid-template-columns: repeat(4, minmax(0, 150px)); gap: 14px; }
+  .wk-note { grid-area: note; }
+  .wk-day-name { font-size: 20px; }
+}

@@ -805,7 +805,7 @@ button.upload-dropzone { width: 100%; padding: 52px 24px; align-items: center; }
   }
   .tabbar {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     position: fixed;
     left: 0; right: 0; bottom: 0;
     z-index: 60;
