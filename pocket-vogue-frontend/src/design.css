@@ -826,3 +826,58 @@ body {
 }
 
 input[type="file"] { display: none; }
+
+/* ==========================================
+   MOBILE APP SHELL
+   Bottom tab bar, safe areas (notch / home indicator), touch tweaks.
+   ========================================== */
+html { -webkit-tap-highlight-color: transparent; }
+body { overscroll-behavior-y: none; }
+.app { min-height: 100dvh; }
+button { touch-action: manipulation; }
+
+.tabbar { display: none; }
+
+@media (max-width: 767px) {
+  .nav {
+    padding: calc(env(safe-area-inset-top) + 14px) 20px 12px;
+  }
+  .nav-tabs, .nav-add { display: none; }
+  .app {
+    padding-bottom: calc(68px + env(safe-area-inset-bottom));
+  }
+  .tabbar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 60;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    background: rgba(8,8,10,0.85);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border);
+  }
+  .tabbar-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    min-height: 52px;
+    justify-content: center;
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    font: 500 11px 'Inter', sans-serif;
+    cursor: pointer;
+    transition: color 0.2s ease;
+  }
+  .tabbar-btn.active { color: var(--gold-light); }
+  .toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
+  .wardrobe-header { padding: 28px 24px 0; }
+}
+
+/* Installed app (standalone): no browser chrome, so keep content off the notch. */
+@media (display-mode: standalone) and (min-width: 768px) {
+  .nav { padding-top: calc(env(safe-area-inset-top) + 20px); }
+}

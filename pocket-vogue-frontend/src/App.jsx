@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import "./design.css";
+import TripPlanner from "./TripPlanner";
 
 const API_BASE = "https://multimodel-ai-styling-engine-production.up.railway.app";
 
@@ -10,6 +11,36 @@ function cleanLabel(str, prefix = "", suffix = "") {
   return s.trim();
 }
 
+const TABS = [
+  {
+    id: "wardrobe",
+    label: "Wardrobe",
+    icon: (
+      <path d="M12 6a2 2 0 1 1 2 2c-.6.3-1 .8-1 1.5v.7l7.4 5.3a1.3 1.3 0 0 1-.8 2.4H4.4a1.3 1.3 0 0 1-.8-2.4L11 10.2" />
+    ),
+  },
+  {
+    id: "plan",
+    label: "Plan",
+    icon: (
+      <>
+        <rect x="4" y="5" width="16" height="15" rx="2.5" />
+        <path d="M4 10h16M9 3v4M15 3v4" />
+      </>
+    ),
+  },
+  {
+    id: "upload",
+    label: "Upload",
+    icon: (
+      <>
+        <rect x="4" y="4" width="16" height="16" rx="4" />
+        <path d="M12 8.5v7M8.5 12h7" />
+      </>
+    ),
+  },
+];
+
 function formatItem(item) {
   return {
     type: cleanLabel(item.clothing_type, "a photo of "),
@@ -19,7 +50,11 @@ function formatItem(item) {
 }
 
 export default function App() {
-  const [screen, setScreen] = useState("wardrobe");
+  // `?tab=plan` is used by the installed app's home-screen shortcut.
+  const [screen, setScreen] = useState(() => {
+    const tab = new URLSearchParams(window.location.search).get("tab");
+    return ["wardrobe", "plan", "upload"].includes(tab) ? tab : "wardrobe";
+  });
   const [items, setItems] = useState([]);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [animating, setAnimating] = useState(false);
@@ -172,6 +207,8 @@ export default function App() {
     return items.find((i) => i.id === id);
   }
 
+  const activeTab = screen === "outfit" ? "wardrobe" : screen;
+
   return (
     <>
       {/* Ambient gradient background */}
@@ -190,18 +227,15 @@ export default function App() {
         <nav className="nav">
           <span className="nav-logo">Pocket Vogue</span>
           <div className="nav-tabs">
-            <button
-              className={`nav-tab ${screen === "wardrobe" || screen === "outfit" ? "active" : ""}`}
-              onClick={() => setScreen("wardrobe")}
-            >
-              Wardrobe
-            </button>
-            <button
-              className={`nav-tab ${screen === "upload" ? "active" : ""}`}
-              onClick={() => setScreen("upload")}
-            >
-              Upload
-            </button>
+            {TABS.map((t) => (
+              <button
+                key={t.id}
+                className={`nav-tab ${activeTab === t.id ? "active" : ""}`}
+                onClick={() => setScreen(t.id)}
+              >
+                {t.label}
+              </button>
+            ))}
           </div>
           <button
             className="nav-add"
@@ -355,6 +389,11 @@ export default function App() {
           </div>
         )}
 
+        {/* PLAN SCREEN */}
+        {screen === "plan" && (
+          <TripPlanner items={items} onAddItems={() => setScreen("upload")} />
+        )}
+
         {/* UPLOAD SCREEN */}
         {screen === "upload" && (
           <div className="upload-screen screen-enter" key="upload">
@@ -419,6 +458,23 @@ export default function App() {
             </button>
           </div>
         )}
+
+        {/* Bottom tab bar (phones) */}
+        <nav className="tabbar" aria-label="Sections">
+          {TABS.map((t) => (
+            <button
+              key={t.id}
+              className={`tabbar-btn ${activeTab === t.id ? "active" : ""}`}
+              onClick={() => setScreen(t.id)}
+              aria-current={activeTab === t.id ? "page" : undefined}
+            >
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                {t.icon}
+              </svg>
+              <span>{t.label}</span>
+            </button>
+          ))}
+        </nav>
       </div>
     </>
   );
