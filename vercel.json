@@ -1,0 +1,6 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "npm install --prefix pocket-vogue-frontend",
+  "buildCommand": "npm run build --prefix pocket-vogue-frontend",
+  "outputDirectory": "pocket-vogue-frontend/dist"
+}
