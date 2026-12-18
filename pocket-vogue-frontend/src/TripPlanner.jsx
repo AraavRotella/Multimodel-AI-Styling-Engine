@@ -11,6 +11,7 @@ import {
   toISODate,
   weatherLabel,
 } from "./weather";
+import { HangerIcon, PinIcon, SuitcaseIcon } from "./icons";
 import "./planner.css";
 
 const CAPACITY_PRESETS = [
@@ -45,7 +46,11 @@ const shortDate = (iso) =>
 function Thumb({ piece, size = "md" }) {
   return (
     <div className={`pv-thumb pv-thumb-${size}`}>
-      {piece.item.image_url ? <img src={piece.item.image_url} alt={piece.name} loading="lazy" /> : <span>👕</span>}
+      {piece.item.image_url ? (
+        <img src={piece.item.image_url} alt={piece.name} loading="lazy" width="120" height="120" />
+      ) : (
+        <HangerIcon className="icon thumb-icon" />
+      )}
     </div>
   );
 }
@@ -112,7 +117,7 @@ export default function TripPlanner({ items, onAddItems }) {
       const pos = await currentPosition();
       choosePlace({ name: "Current location", region: "", ...pos });
     } catch (e) {
-      setError(`Couldn't get your location: ${e.message}`);
+      setError(`Couldn’t get your location (${e.message}). Type a city instead.`);
     } finally {
       setLocating(false);
     }
@@ -135,7 +140,7 @@ export default function TripPlanner({ items, onAddItems }) {
           end: dates[dates.length - 1],
         });
       } catch {
-        setError("Couldn't load the forecast — using mild weather instead.");
+        setError("Couldn’t load the forecast, so mild weather was used. Try again for live weather.");
       }
     }
     const days = dates.map((date) => ({
@@ -177,10 +182,13 @@ export default function TripPlanner({ items, onAddItems }) {
     return (
       <div className="planner-screen screen-enter">
         <div className="pv-empty">
-          <div className="empty-icon">🧳</div>
+          <div className="empty-icon">
+            <SuitcaseIcon />
+          </div>
           <p className="empty-label">
-            Add a few tops, bottoms and shoes first —<br />
-            the planner builds outfits from your wardrobe.
+            Add a few tops, bottoms and shoes first.
+            <br />
+            The planner builds every outfit from your wardrobe.
           </p>
           <button className="empty-action" onClick={onAddItems}>
             Add clothing
@@ -207,7 +215,9 @@ export default function TripPlanner({ items, onAddItems }) {
             <input
               id="pv-place"
               className="pv-input"
-              placeholder="City or destination"
+              name="destination"
+              placeholder="e.g. Lisbon…"
+              spellCheck={false}
               value={query}
               autoComplete="off"
               onChange={(e) => {
@@ -234,7 +244,8 @@ export default function TripPlanner({ items, onAddItems }) {
             )}
           </div>
           <button className="pv-link" onClick={useMyLocation} disabled={locating}>
-            {locating ? "Locating…" : "📍 Use my location"}
+            <PinIcon className="icon pv-link-icon" />
+            {locating ? "Locating…" : "Use my location"}
           </button>
         </div>
 
@@ -246,6 +257,7 @@ export default function TripPlanner({ items, onAddItems }) {
             </label>
             <input
               id="pv-start"
+              name="start-date"
               type="date"
               className="pv-input"
               min={today}
@@ -277,7 +289,7 @@ export default function TripPlanner({ items, onAddItems }) {
                 className={`pv-chip ${occasion === o.id ? "on" : ""}`}
                 onClick={() => setOccasion(o.id)}
               >
-                <span aria-hidden>{o.icon}</span> {o.label}
+                {o.label}
               </button>
             ))}
           </div>
@@ -294,7 +306,7 @@ export default function TripPlanner({ items, onAddItems }) {
               onClick={() => setClimate("auto")}
               title={place ? "" : "Pick a place to use the live forecast"}
             >
-              🛰️ Live forecast
+              Live forecast
             </button>
             {CLIMATES.map((c) => (
               <button
@@ -366,7 +378,7 @@ export default function TripPlanner({ items, onAddItems }) {
         {error && <p className="pv-error">{error}</p>}
 
         <button className="generate-btn pv-go" onClick={makePlan} disabled={busy}>
-          {busy ? "Checking the forecast…" : `✦ Plan ${numDays} day${numDays > 1 ? "s" : ""}`}
+          {busy ? "Checking the forecast…" : `Plan ${numDays} day${numDays > 1 ? "s" : ""}`}
         </button>
       </section>
 
@@ -447,13 +459,11 @@ export default function TripPlanner({ items, onAddItems }) {
                       <p className="pv-day-date">{shortDate(day.date)}</p>
                     </div>
                     <div className="pv-wx">
-                      <span className="pv-wx-icon" aria-hidden>
-                        {day.weather.estimated ? "🌡️" : wl.icon}
-                      </span>
+                      <span className="pv-wx-label">{day.weather.estimated ? "Estimate" : wl.text}</span>
                       <span>
                         {formatTemp(day.weather.tMax, unit)} / {formatTemp(day.weather.tMin, unit)}
                       </span>
-                      {day.rainy && <span className="pv-wx-rain">{Math.round(day.weather.rainProb)}% 💧</span>}
+                      {day.rainy && <span className="pv-wx-rain">{Math.round(day.weather.rainProb)}% rain</span>}
                     </div>
                   </div>
                   <select
@@ -464,7 +474,7 @@ export default function TripPlanner({ items, onAddItems }) {
                   >
                     {OCCASIONS.map((o) => (
                       <option key={o.id} value={o.id}>
-                        {o.icon} {o.label}
+                        {o.label}
                       </option>
                     ))}
                   </select>

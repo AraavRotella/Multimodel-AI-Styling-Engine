@@ -16,12 +16,12 @@ export const CAT_LABEL = {
 };
 
 export const OCCASIONS = [
-  { id: "casual", label: "Casual", icon: "☕", formality: 1.5 },
-  { id: "work", label: "Work", icon: "💼", formality: 3 },
-  { id: "dinner", label: "Dinner out", icon: "🍷", formality: 3.5 },
-  { id: "formal", label: "Formal", icon: "🎩", formality: 4.5 },
-  { id: "active", label: "Active", icon: "🏃", formality: 0.5 },
-  { id: "outdoor", label: "Outdoors", icon: "🥾", formality: 1 },
+  { id: "casual", label: "Casual", formality: 1.5 },
+  { id: "work", label: "Work", formality: 3 },
+  { id: "dinner", label: "Dinner out", formality: 3.5 },
+  { id: "formal", label: "Formal", formality: 4.5 },
+  { id: "active", label: "Active", formality: 0.5 },
+  { id: "outdoor", label: "Outdoors", formality: 1 },
 ];
 const OCC_BY_ID = Object.fromEntries(OCCASIONS.map((o) => [o.id, o]));
 

@@ -1,6 +1,7 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import "./design.css";
 import TripPlanner from "./TripPlanner";
+import { HangerIcon, UploadIcon } from "./icons";
 
 const API_BASE = "https://multimodel-ai-styling-engine-production.up.railway.app";
 
@@ -85,7 +86,7 @@ export default function App() {
       setItems(data.items || []);
       setCurrentIdx(0);
     } catch {
-      showToast("Could not connect to backend");
+      showToast("Can’t reach the wardrobe server. Try again in a minute.");
     }
   }
 
@@ -111,7 +112,7 @@ export default function App() {
     if (!items.length) return;
     const item = items[currentIdx];
     setLoading(true);
-    setLoadingText("Styling your outfit...");
+    setLoadingText("Styling your outfit…");
     setOutfitAnchor(item);
     try {
       const res = await fetch(`${API_BASE}/generate-outfit/${item.id}`);
@@ -120,7 +121,7 @@ export default function App() {
       setOutfit(data);
       setScreen("outfit");
     } catch {
-      showToast("Outfit generation failed — try again");
+      showToast("Couldn’t style that outfit. Try again.");
     } finally {
       setLoading(false);
     }
@@ -133,6 +134,10 @@ export default function App() {
     setUploadStatus("");
   }
 
+  // Object URLs for the upload previews, released when the selection changes.
+  const previews = useMemo(() => files.map((f) => URL.createObjectURL(f)), [files]);
+  useEffect(() => () => previews.forEach((u) => URL.revokeObjectURL(u)), [previews]);
+
   function removeFile(idx) {
     setFiles((prev) => prev.filter((_, i) => i !== idx));
   }
@@ -140,7 +145,7 @@ export default function App() {
   async function uploadFiles() {
     if (!files.length) return;
     setLoading(true);
-    setLoadingText("Analyzing your items...");
+    setLoadingText("Analyzing your items…");
     setUploadStatus("");
     const formData = new FormData();
     files.forEach((f) => formData.append("files", f));
@@ -160,7 +165,7 @@ export default function App() {
         setUploadStatus("");
       }, 1200);
     } catch {
-      setUploadStatus("Upload failed — check your backend is running");
+      setUploadStatus("Upload failed. The server didn’t respond. Try again in a minute.");
     } finally {
       setLoading(false);
     }
@@ -209,23 +214,35 @@ export default function App() {
 
   const activeTab = screen === "outfit" ? "wardrobe" : screen;
 
+  // Keep ?tab= in the URL so refreshes and shared links land on the same tab.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (activeTab === "wardrobe") url.searchParams.delete("tab");
+    else url.searchParams.set("tab", activeTab);
+    window.history.replaceState(null, "", url);
+  }, [activeTab]);
+
   return (
     <>
-      {/* Ambient gradient background */}
-      <div className="ambient-bg" />
+      <div className="ambient-bg" aria-hidden />
 
       <div className="app">
+        <a className="skip-link" href="#main">
+          Skip to content
+        </a>
         {loading && (
-          <div className="loading-overlay">
+          <div className="loading-overlay" role="status">
             <div className="spinner-ring" />
             <p className="loading-label">{loadingText}</p>
           </div>
         )}
 
-        {toast && <div className="toast">{toast}</div>}
+        <div aria-live="polite">{toast && <div className="toast">{toast}</div>}</div>
 
         <nav className="nav">
-          <span className="nav-logo">Pocket Vogue</span>
+          <span className="nav-logo" translate="no">
+            Pocket Vogue
+          </span>
           <div className="nav-tabs">
             {TABS.map((t) => (
               <button
@@ -246,11 +263,12 @@ export default function App() {
           </button>
         </nav>
 
+        <main id="main" className="main" tabIndex={-1}>
         {/* WARDROBE SCREEN */}
         {screen === "wardrobe" && (
           <div className="wardrobe-screen screen-enter" key="wardrobe">
             <div className="wardrobe-header">
-              <span className="wardrobe-title">My wardrobe</span>
+              <h1 className="wardrobe-title">My wardrobe</h1>
               <span className="wardrobe-count">
                 {items.length} {items.length === 1 ? "item" : "items"}
               </span>
@@ -258,7 +276,9 @@ export default function App() {
 
             {items.length === 0 ? (
               <div className="empty-wardrobe">
-                <div className="empty-icon">👗</div>
+                <div className="empty-icon">
+                  <HangerIcon />
+                </div>
                 <p className="empty-label">
                   Your wardrobe is empty.<br />Upload some items to get started.
                 </p>
@@ -280,9 +300,19 @@ export default function App() {
                     {carouselSlots.map(({ offset, item }) => {
                       const fmt = formatItem(item);
                       return (
-                        <div
+                        <button
+                          type="button"
                           key={item.id + "-" + offset}
                           className={getCarouselPosition(offset)}
+                          tabIndex={Math.abs(offset) === 1 || offset === 0 ? 0 : -1}
+                          aria-hidden={Math.abs(offset) === 2 || undefined}
+                          aria-label={
+                            offset === 0
+                              ? `Style an outfit around the ${fmt.type}`
+                              : offset < 0
+                                ? `Previous item: ${fmt.type}`
+                                : `Next item: ${fmt.type}`
+                          }
                           onClick={() => {
                             if (offset === 0) generateOutfit();
                             else if (offset < 0) prevItem();
@@ -290,15 +320,17 @@ export default function App() {
                           }}
                         >
                           {item.image_url ? (
-                            <img className="card-image" src={item.image_url} alt={fmt.type} />
+                            <img className="card-image" src={item.image_url} alt={fmt.type} width="280" height="300" draggable="false" />
                           ) : (
-                            <div className="card-image-placeholder">👕</div>
+                            <span className="card-image-placeholder">
+                              <HangerIcon />
+                            </span>
                           )}
-                          <div className="card-footer">
-                            <p className="card-type">{fmt.type}</p>
-                            <p className="card-sub">{fmt.color} · {fmt.material}</p>
-                          </div>
-                        </div>
+                          <span className="card-footer">
+                            <span className="card-type">{fmt.type}</span>
+                            <span className="card-sub">{fmt.color} · {fmt.material}</span>
+                          </span>
+                        </button>
                       );
                     })}
                   </div>
@@ -321,7 +353,7 @@ export default function App() {
                   onClick={generateOutfit}
                   disabled={loading}
                 >
-                  ✦ Generate outfit from this item
+                  Style an outfit around this
                 </button>
               </>
             )}
@@ -340,9 +372,9 @@ export default function App() {
                 <div className="outfit-anchor">
                   <div className="outfit-anchor-thumb">
                     {outfitAnchor.image_url ? (
-                      <img src={outfitAnchor.image_url} alt="anchor" />
+                      <img src={outfitAnchor.image_url} alt={formatItem(outfitAnchor).type} width="56" height="56" />
                     ) : (
-                      "👕"
+                      <HangerIcon className="icon thumb-icon" />
                     )}
                   </div>
                   <div>
@@ -363,9 +395,9 @@ export default function App() {
                     <div key={i} className="outfit-piece">
                       <div className="outfit-piece-thumb">
                         {matched?.image_url ? (
-                          <img src={matched.image_url} alt={piece.item} />
+                          <img src={matched.image_url} alt={piece.item} width="42" height="42" />
                         ) : (
-                          "👔"
+                          <HangerIcon className="icon thumb-icon" />
                         )}
                       </div>
                       <div>
@@ -398,7 +430,7 @@ export default function App() {
         {screen === "upload" && (
           <div className="upload-screen screen-enter" key="upload">
             <div>
-              <p className="upload-title">Add items</p>
+              <h1 className="upload-title">Add items</h1>
               <p className="upload-sub">
                 Upload one or more clothing photos. The AI will classify each item automatically.
               </p>
@@ -409,27 +441,31 @@ export default function App() {
               type="file"
               accept="image/*"
               multiple
+              aria-label="Clothing photos"
               onChange={onFileSelect}
             />
 
-            <div
+            <button
+              type="button"
               className="upload-dropzone"
               onClick={() => fileInputRef.current.click()}
             >
-              <div className="upload-dropzone-icon">☁</div>
-              <p className="upload-dropzone-label">Tap to browse photos</p>
-              <p className="upload-dropzone-hint">JPG, PNG, WEBP — multiple files supported</p>
-            </div>
+              <span className="upload-dropzone-icon">
+                <UploadIcon />
+              </span>
+              <span className="upload-dropzone-label">Choose photos</span>
+              <span className="upload-dropzone-hint">JPG, PNG, WEBP or HEIC. Pick as many as you like.</span>
+            </button>
 
             {files.length > 0 && (
               <div className="upload-grid">
                 {files.map((f, i) => (
                   <div key={i} className="upload-thumb">
-                    <img src={URL.createObjectURL(f)} alt={f.name} />
+                    <img src={previews[i]} alt={f.name} width="120" height="120" />
                     <button
                       className="upload-thumb-remove"
                       onClick={() => removeFile(i)}
-                      aria-label="Remove"
+                      aria-label={`Remove ${f.name}`}
                     >
                       ×
                     </button>
@@ -438,6 +474,7 @@ export default function App() {
               </div>
             )}
 
+            <div role="status" aria-live="polite">
             {uploadStatus && (
               <p
                 className={`upload-status ${uploadStatus.includes("failed") ? "error" : "success"
@@ -446,6 +483,7 @@ export default function App() {
                 {uploadStatus}
               </p>
             )}
+            </div>
 
             <button
               className="upload-submit-btn"
@@ -458,6 +496,7 @@ export default function App() {
             </button>
           </div>
         )}
+        </main>
 
         {/* Bottom tab bar (phones) */}
         <nav className="tabbar" aria-label="Sections">
