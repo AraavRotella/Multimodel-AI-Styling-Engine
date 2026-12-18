@@ -24,3 +24,13 @@ export const shortDate = (iso) =>
   parseISODate(iso).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
 
 export const sentence = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+
+/** "Grey hoodie and navy jeans" from planner pieces (top and bottom first). */
+export function outfitName(pieces) {
+  const order = ["top", "bottom", "outer", "shoes"];
+  const names = [...pieces]
+    .sort((a, b) => order.indexOf(a.cat) - order.indexOf(b.cat))
+    .slice(0, 2)
+    .map((p) => p.name);
+  return sentence(names.join(" and "));
+}

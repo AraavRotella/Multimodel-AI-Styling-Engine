@@ -43,3 +43,11 @@ export function PinIcon({ className = "icon" }) {
     </svg>
   );
 }
+
+export function StarIcon({ className = "icon", filled = false }) {
+  return (
+    <svg {...base} className={className} fill={filled ? "currentColor" : "none"}>
+      <path d="m12 3.8 2.5 5.1 5.6.8-4 3.9 1 5.6-5.1-2.7-5 2.7.9-5.6-4-3.9 5.6-.8L12 3.8Z" />
+    </svg>
+  );
+}

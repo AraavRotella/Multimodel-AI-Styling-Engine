@@ -11,8 +11,9 @@ import {
   weatherLabel,
 } from "./weather";
 import { PinIcon, SuitcaseIcon } from "./icons";
-import { Thumb } from "./shared";
-import { sentence, shortDate, usePersistent } from "./util";
+import { StarButton, Thumb } from "./shared";
+import { outfitName, sentence, shortDate, usePersistent } from "./util";
+import { savedItemSets } from "./outfits";
 import "./planner.css";
 
 const CAPACITY_PRESETS = [
@@ -123,6 +124,8 @@ export default function TripPlanner({ items, onAddItems }) {
       capacity,
       placeName: place ? place.name : null,
       missing,
+      // Saved outfits at the time of planning; starring later doesn't reshuffle.
+      favorites: savedItemSets(),
     });
     setBusy(false);
     requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
@@ -138,7 +141,13 @@ export default function TripPlanner({ items, onAddItems }) {
   const plan = useMemo(
     () =>
       submitted &&
-      buildPlan({ items, days: submitted.days, trip: submitted.trip, capacity: submitted.capacity }),
+      buildPlan({
+        items,
+        days: submitted.days,
+        trip: submitted.trip,
+        capacity: submitted.capacity,
+        favorites: submitted.favorites,
+      }),
     [items, submitted],
   );
 
@@ -460,6 +469,12 @@ export default function TripPlanner({ items, onAddItems }) {
                       <p className="pv-day-num">Day {i + 1}</p>
                       <p className="pv-day-date">{shortDate(day.date)}</p>
                     </div>
+                    <StarButton
+                      className="pv-star"
+                      itemIds={pieces.map((p) => p.id)}
+                      name={outfitName(pieces)}
+                      source="plan"
+                    />
                     <div className="pv-wx">
                       <span className="pv-wx-label">{day.weather.estimated ? "Estimate" : wl.text}</span>
                       <span>

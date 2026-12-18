@@ -11,8 +11,9 @@ import {
   weatherLabel,
 } from "./weather";
 import { PinIcon, SuitcaseIcon } from "./icons";
-import { Thumb } from "./shared";
-import { sentence, usePersistent } from "./util";
+import { StarButton, Thumb } from "./shared";
+import { outfitName, sentence, usePersistent } from "./util";
+import { savedItemSets } from "./outfits";
 import "./planner.css";
 import "./week.css";
 
@@ -184,6 +185,9 @@ export default function WeekView({ items, onAddItems }) {
   }, [overrides, today, setOverrides]);
 
   const forecast = useWeekForecast(place, dates[0], dates[WEEK - 1]);
+  // Saved outfits steer the plan. Read once per visit so starring a day
+  // doesn't reshuffle the week under the user's finger.
+  const [favorites] = useState(savedItemSets);
 
   const days = useMemo(
     () =>
@@ -196,8 +200,8 @@ export default function WeekView({ items, onAddItems }) {
   );
 
   const plan = useMemo(
-    () => (forecast.status === "loading" ? null : buildPlan({ items, days, trip: false, capacity: 99 })),
-    [items, days, forecast.status],
+    () => (forecast.status === "loading" ? null : buildPlan({ items, days, trip: false, capacity: 99, favorites })),
+    [items, days, forecast.status, favorites],
   );
 
   const piecesUsed = useMemo(() => {
@@ -349,6 +353,12 @@ export default function WeekView({ items, onAddItems }) {
                     ))}
                   </select>
                 </div>
+                <StarButton
+                  className="wk-star"
+                  itemIds={pieces.map((p) => p.id)}
+                  name={outfitName(pieces)}
+                  source="week"
+                />
                 <ul className="wk-outfit" aria-label={`Outfit for ${label}`}>
                   {pieces.map((p) => (
                     <li key={p.cat} className="wk-piece">

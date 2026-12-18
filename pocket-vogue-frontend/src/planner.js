@@ -260,8 +260,32 @@ function listsFor(pool) {
 
 // Pick the best outfit for every day from `pool`, spreading wear across
 // pieces so the same top/bottom isn't repeated needlessly.
-function planDays(pool, days) {
+function planDays(pool, days, favorites = []) {
   const { tops, bottoms, outers, shoes } = listsFor(pool);
+  // Saved outfits, indexed by their top|bottom pair. A day whose weather and
+  // occasion suit a saved pairing gets a nudge towards it; the nudge is small
+  // enough that a cold-weather outfit never wins on a hot day.
+  const favByPair = new Map();
+  for (const fav of favorites) {
+    const ids = new Set(fav.map(String));
+    for (const t of tops) {
+      if (!t || !ids.has(String(t.id))) continue;
+      for (const b of bottoms) {
+        if (!b || !ids.has(String(b.id))) continue;
+        const k = `${t.id}|${b.id}`;
+        if (!favByPair.has(k)) favByPair.set(k, []);
+        favByPair.get(k).push(ids);
+      }
+    }
+  }
+  const favBonus = (pairFavs, outer, sh) => {
+    let best = 0;
+    for (const ids of pairFavs) {
+      const b = 1.8 + (outer && ids.has(String(outer.id)) ? 0.4 : 0) + (sh && ids.has(String(sh.id)) ? 0.4 : 0);
+      if (b > best) best = b;
+    }
+    return best;
+  };
   const uses = new Map();
   const pairs = new Set();
   const out = [];
@@ -274,10 +298,12 @@ function planDays(pool, days) {
       for (const bottom of bottoms) {
         const pairKey = `${top?.id}|${bottom?.id}`;
         const pairPenalty = pairs.has(pairKey) ? 4 : 0;
+        const pairFavs = favByPair.get(pairKey);
         for (const outer of outers) {
           for (const sh of shoes) {
             const combo = { top, bottom, outer, shoes: sh };
             let s = comboScore(combo, day) - pairPenalty;
+            if (pairFavs) s += favBonus(pairFavs, outer, sh);
             for (const p of [top, bottom, outer, sh]) {
               if (p) s -= (uses.get(p.id) || 0) * WEAR_PENALTY[p.cat];
             }
@@ -323,7 +349,7 @@ function prefilter(prepared, days) {
 }
 
 // Choose at most `capacity` pieces that dress every day well.
-function chooseCapsule(pool, days, capacity, warnings) {
+function chooseCapsule(pool, days, capacity, warnings, favorites = []) {
   const cap = Math.max(1, Math.floor(capacity));
   const { tops, bottoms, outers, shoes } = listsFor(pool);
 
@@ -349,7 +375,7 @@ function chooseCapsule(pool, days, capacity, warnings) {
   }
   const chosen = new Set(seedItems.slice(0, cap));
 
-  const scoreOf = (set) => planDays([...set], days).total;
+  const scoreOf = (set) => planDays([...set], days, favorites).total;
   let current = scoreOf(chosen);
   while (chosen.size < cap) {
     let bestItem = null;
@@ -381,7 +407,7 @@ function chooseCapsule(pool, days, capacity, warnings) {
  * @param trip     true → choose a packing list within `capacity`
  * @param capacity maximum number of pieces that can be carried (trip only)
  */
-export function buildPlan({ items, days, trip, capacity }) {
+export function buildPlan({ items, days, trip, capacity, favorites = [] }) {
   const prepared = items.map(prepareItem);
   const dayInfos = days.map(describeDay);
   const warnings = [];
@@ -396,9 +422,13 @@ export function buildPlan({ items, days, trip, capacity }) {
   }
 
   let pool = prefilter(prepared, dayInfos);
-  if (trip) pool = chooseCapsule(pool, dayInfos, capacity, warnings);
+  // Pieces from saved outfits always stay in the running.
+  const favIds = new Set(favorites.flat().map(String));
+  const kept = new Set(pool.map((p) => p.id));
+  for (const p of prepared) if (favIds.has(String(p.id)) && !kept.has(p.id)) pool.push(p);
+  if (trip) pool = chooseCapsule(pool, dayInfos, capacity, warnings, favorites);
 
-  const { combos, uses } = planDays(pool, dayInfos);
+  const { combos, uses } = planDays(pool, dayInfos, favorites);
 
   const planned = dayInfos.map((day, i) => {
     const outfit = combos[i];
