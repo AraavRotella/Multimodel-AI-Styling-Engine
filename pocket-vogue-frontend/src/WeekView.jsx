@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { buildPlan, CLIMATES, OCCASIONS } from "./planner";
+import { buildPlan, CLIMATES, DEFAULT_ROUTINE, OCCASIONS } from "./planner";
 import {
   addDays,
   currentPosition,
@@ -18,8 +18,6 @@ import "./planner.css";
 import "./week.css";
 
 const WEEK = 7;
-// Sunday-first, as Date#getDay() counts. Weekdays default to work.
-const DEFAULT_ROUTINE = ["casual", "work", "work", "work", "work", "work", "casual"];
 const MILD = CLIMATES.find((c) => c.id === "mild");
 
 const weekdayName = (iso, style = "long") =>

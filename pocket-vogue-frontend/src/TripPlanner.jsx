@@ -23,18 +23,19 @@ const CAPACITY_PRESETS = [
 ];
 const MAX_DAYS = 14;
 
-export default function TripPlanner({ items, onAddItems }) {
+/** `request` ({ days, occasion, trip }) comes from the home screen: plan it right away. */
+export default function TripPlanner({ items, onAddItems, request, onRequestDone }) {
   const today = toISODate(new Date());
 
   // ---- form state ----
-  const [query, setQuery] = useState("");
-  const [suggestions, setSuggestions] = useState([]);
   const [place, setPlace] = usePersistent("pv.place", null);
+  const [query, setQuery] = useState(place?.name || "");
+  const [suggestions, setSuggestions] = useState([]);
   const [locating, setLocating] = useState(false);
   const [startDate, setStartDate] = useState(today);
-  const [numDays, setNumDays] = usePersistent("pv.days", 3);
-  const [occasion, setOccasion] = usePersistent("pv.occasion", "casual");
-  const [trip, setTrip] = usePersistent("pv.trip", true);
+  const [numDays, setNumDays] = usePersistent("pv.days", 3, request?.days);
+  const [occasion, setOccasion] = usePersistent("pv.occasion", "casual", request?.occasion);
+  const [trip, setTrip] = usePersistent("pv.trip", true, request?.trip);
   const [capacity, setCapacity] = usePersistent("pv.capacity", 10);
   const [climate, setClimate] = useState(() => (place ? "auto" : "mild"));
   const [rain, setRain] = useState(false);
@@ -42,6 +43,7 @@ export default function TripPlanner({ items, onAddItems }) {
 
   // ---- result state ----
   const [submitted, setSubmitted] = useState(null); // { days, trip, capacity, placeName, missing }
+  const [planCount, setPlanCount] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const resultRef = useRef(null);
@@ -128,8 +130,22 @@ export default function TripPlanner({ items, onAddItems }) {
       favorites: savedItemSets(),
     });
     setBusy(false);
-    requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    setPlanCount((n) => n + 1);
   }
+
+  // Bring each new plan into view once it has rendered.
+  useEffect(() => {
+    if (planCount) resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [planCount]);
+
+  // Arrived from "Plan ahead" on the home screen. The form already holds the
+  // request, so run it once.
+  useEffect(() => {
+    if (!request) return;
+    makePlan();
+    onRequestDone?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function setDayOccasion(i, occ) {
     setSubmitted((s) => ({

@@ -45,7 +45,7 @@
 .wk-piece-name { font-size: 13px; color: var(--text-mid); line-height: 1.3; overflow-wrap: anywhere; }
 .wk-note { font-size: 13px; color: var(--text-dim); line-height: 1.45; }
 
-@media (min-width: 1024px) {
+@media (min-width: 1240px) {
   .wk-head { padding: 0; }
   .wk-place, .wk-routine { padding: 0; }
   .wk-place-edit { max-width: 520px; }
