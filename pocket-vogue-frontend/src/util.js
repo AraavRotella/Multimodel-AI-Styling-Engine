@@ -1,8 +1,10 @@
 // Helpers shared by the planner screens.
 import { useEffect, useState } from "react";
 import { parseISODate } from "./weather";
-export function usePersistent(key, initial) {
+/** State kept in localStorage. `override`, when given, replaces the stored value. */
+export function usePersistent(key, initial, override) {
   const [value, setValue] = useState(() => {
+    if (override !== undefined) return override;
     try {
       const raw = localStorage.getItem(key);
       return raw == null ? initial : JSON.parse(raw);

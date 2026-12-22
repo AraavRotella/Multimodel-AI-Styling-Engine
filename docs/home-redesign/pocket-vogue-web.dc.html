@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pocket Vogue web home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:#11111B}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+input::placeholder{color:#7F849C}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #1E1E2E; color: #CDD6F4; display: flex; flex-wrap: wrap">
+
+<aside style="flex: 1 1 220px; max-width: 260px; background: #181825; border-right: 1px solid #313244; padding: 28px 18px; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px">
+<span style="font-family: Fraunces, serif; font-size: 24px; font-weight: 600; padding: 0 10px">Pocket Vogue</span>
+<nav aria-label="Main" style="display: flex; flex-direction: column; gap: 4px">
+<sc-for list="{{ nav }}" as="n" hint-placeholder-count="5">
+<a href="#" style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 12px; font-size: 15px; font-weight: 500; background: {{ n.bg }}; color: {{ n.fg }}">{{ n.label }}</a>
+</sc-for>
+</nav>
+<button style="height: 48px; border: 0; border-radius: 14px; background: #CBA6F7; color: #11111B; font-size: 15px; font-weight: 600">+ Add items</button>
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0; padding: 32px clamp(20px, 4vw, 56px) 56px; box-sizing: border-box">
+<div style="max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px">
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #A6ADC8">Tuesday</span>
+<h1 style="margin: 0; font-family: Fraunces, serif; font-size: 40px; font-weight: 600; line-height: 1.1">What are you wearing today?</h1>
+</div>
+<label style="flex: 0 1 420px; min-width: 260px; display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 18px; border-radius: 999px; background: #313244; border: 1px solid #45475A">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#CBA6F7" stroke-width="2" stroke-linecap="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2"/></svg>
+<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Ask your stylist</span>
+<input placeholder="Ask your stylist anything" style="flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font-family: inherit; font-size: 15px; color: #CDD6F4">
+</label>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px">
+<section style="flex: 2 1 480px; background: #313244; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<h2 style="margin: 0; font-family: Fraunces, serif; font-size: 26px; font-weight: 600">Today's look</h2>
+<span style="font-size: 13px; font-weight: 600; color: #A6E3A1; background: #45475A; padding: 6px 12px; border-radius: 999px">Smart casual</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px">
+<sc-for list="{{ look }}" as="g" hint-placeholder-count="3">
+<div style="height: 200px; border-radius: 18px; background: #1E1E2E; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px">
+<sc-if value="{{ g.jacket }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#CDD6F4" stroke-width="1.3" stroke-linejoin="round"><path d="M8 3 3 7v14h6V12l3 3 3-3v9h6V7l-5-4-4 5z"/></svg></sc-if>
+<sc-if value="{{ g.pants }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#CDD6F4" stroke-width="1.3" stroke-linejoin="round"><path d="M7 3h10l1 18h-4l-2-11-2 11H6z"/></svg></sc-if>
+<sc-if value="{{ g.shoe }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#CDD6F4" stroke-width="1.3" stroke-linejoin="round"><path d="M3 15h8l3-3 4 1c2 .5 3 2 3 4v1H3z"/></svg></sc-if>
+<span style="font-size: 14px; color: #BAC2DE">{{ g.label }}</span>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap">
+<button style="height: 46px; padding: 0 22px; border-radius: 999px; border: 1px solid #45475A; background: transparent; color: #CDD6F4; font-size: 15px; font-weight: 600">Swap a piece</button>
+<button style="height: 46px; padding: 0 22px; border-radius: 999px; border: 0; background: #CBA6F7; color: #11111B; font-size: 15px; font-weight: 600">Wear this</button>
+</div>
+</section>
+
+<section style="flex: 1 1 300px; background: #CBA6F7; color: #11111B; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h2 style="margin: 0; font-family: Fraunces, serif; font-size: 26px; font-weight: 600">Plan ahead</h2>
+<span style="font-size: 14px; color: #181825">Outfits for each day, matched to the occasion</span>
+</div>
+<div style="display: flex; align-items: center; gap: 12px">
+<button aria-label="Fewer days" onClick="{{ fewer }}" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid #11111B; background: transparent; color: #11111B; font-size: 20px">−</button>
+<span style="min-width: 72px; text-align: center; font-size: 18px; font-weight: 600">{{ daysLabel }}</span>
+<button aria-label="More days" onClick="{{ more }}" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid #11111B; background: transparent; color: #11111B; font-size: 20px">+</button>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<sc-for list="{{ occasions }}" as="o" hint-placeholder-count="4">
+<button onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="height: 38px; padding: 0 16px; border-radius: 999px; border: 1px solid #11111B; font-size: 14px; font-weight: 500; background: {{ o.bg }}; color: {{ o.fg }}">{{ o.label }}</button>
+</sc-for>
+</div>
+<button style="margin-top: auto; height: 48px; border-radius: 999px; border: 0; background: #11111B; color: #CDD6F4; font-size: 15px; font-weight: 600">Plan my outfits</button>
+</section>
+</div>
+
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<h2 style="margin: 0; font-family: Fraunces, serif; font-size: 24px; font-weight: 600">The rack</h2>
+<a href="#" style="font-size: 14px; font-weight: 600; color: #CBA6F7">See all ›</a>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px">
+<sc-for list="{{ rack }}" as="r" hint-placeholder-count="6">
+<div style="height: 170px; border-radius: 18px; background: #313244; border: 1px solid #45475A; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px">
+<sc-if value="{{ r.shirt }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#CDD6F4" stroke-width="1.3" stroke-linejoin="round"><path d="M8 3 4 6l2 4 2-1v12h8V9l2 1 2-4-4-3c0 2-1.8 3-4 3S8 5 8 3Z"/></svg></sc-if>
+<sc-if value="{{ r.knit }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#CDD6F4" stroke-width="1.3" stroke-linejoin="round"><path d="M8 4h8l4 4-2 3-2-1v11H8V10l-2 1-2-3z"/></svg></sc-if>
+<sc-if value="{{ r.jacket }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#CDD6F4" stroke-width="1.3" stroke-linejoin="round"><path d="M8 3 3 7v14h6V12l3 3 3-3v9h6V7l-5-4-4 5z"/></svg></sc-if>
+<sc-if value="{{ r.pants }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#CDD6F4" stroke-width="1.3" stroke-linejoin="round"><path d="M7 3h10l1 18h-4l-2-11-2 11H6z"/></svg></sc-if>
+<sc-if value="{{ r.shoe }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#CDD6F4" stroke-width="1.3" stroke-linejoin="round"><path d="M3 15h8l3-3 4 1c2 .5 3 2 3 4v1H3z"/></svg></sc-if>
+<span style="font-size: 14px; color: #BAC2DE">{{ r.label }}</span>
+</div>
+</sc-for>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.state || {};
+    const days = s.days || 3;
+    const occ = s.occ || 'Work';
+    const k = (n, label) => ({ label, shirt: n === 'shirt', pants: n === 'pants', shoe: n === 'shoe', jacket: n === 'jacket', knit: n === 'knit' });
+    return {
+      nav: ['Today', 'Rack', 'Plans', 'Stylist', 'Account'].map((l, i) => ({
+        label: l, bg: i === 0 ? '#313244' : 'transparent', fg: i === 0 ? '#CBA6F7' : '#A6ADC8'
+      })),
+      look: [k('jacket', 'Jacket'), k('pants', 'Trousers'), k('shoe', 'Loafers')],
+      rack: [k('shirt', 'Tee'), k('knit', 'Knit'), k('jacket', 'Blazer'), k('pants', 'Chinos'), k('shoe', 'Sneakers'), k('shirt', 'Oxford shirt')],
+      daysLabel: days + (days === 1 ? ' day' : ' days'),
+      fewer: () => this.setState({ days: Math.max(1, days - 1) }),
+      more: () => this.setState({ days: Math.min(14, days + 1) }),
+      occasions: ['Work', 'Trip', 'Dinner', 'Weekend'].map((l) => ({
+        label: l, on: l === occ,
+        bg: l === occ ? '#11111B' : 'transparent',
+        fg: l === occ ? '#CDD6F4' : '#11111B',
+        pick: () => this.setState({ occ: l })
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -5,11 +5,13 @@ import WeekView from "./WeekView";
 import OutfitsView from "./OutfitsView";
 import { StarButton } from "./shared";
 import { useSavedOutfits } from "./outfits";
+import Home from "./Home";
+import AppNav from "./AppNav";
+import StubScreen from "./StubScreen";
+import { API_BASE } from "./api";
 import "./desktop.css";
 import { prepareItem } from "./planner";
 import { HangerIcon, UploadIcon } from "./icons";
-
-const API_BASE = "https://multimodel-ai-styling-engine-production.up.railway.app";
 
 function cleanLabel(str, prefix = "", suffix = "") {
   let s = str || "";
@@ -18,45 +20,12 @@ function cleanLabel(str, prefix = "", suffix = "") {
   return s.trim();
 }
 
-const TABS = [
-  {
-    id: "wardrobe",
-    label: "Wardrobe",
-    icon: (
-      <path d="M12 6a2 2 0 1 1 2 2c-.6.3-1 .8-1 1.5v.7l7.4 5.3a1.3 1.3 0 0 1-.8 2.4H4.4a1.3 1.3 0 0 1-.8-2.4L11 10.2" />
-    ),
-  },
-  {
-    id: "week",
-    label: "Week",
-    icon: (
-      <>
-        <rect x="4" y="5" width="16" height="15" rx="2.5" />
-        <path d="M4 10h16M9 3v4M15 3v4" />
-      </>
-    ),
-  },
-  {
-    id: "plan",
-    label: "Plan",
-    icon: (
-      <>
-        <rect x="4" y="7" width="16" height="13" rx="2.5" />
-        <path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M9 11v5M15 11v5" />
-      </>
-    ),
-  },
-  {
-    id: "upload",
-    label: "Upload",
-    icon: (
-      <>
-        <rect x="4" y="4" width="16" height="16" rx="4" />
-        <path d="M12 8.5v7M8.5 12h7" />
-      </>
-    ),
-  },
-];
+// Screens reachable by ?tab=…; the home screen has no tab.
+const SCREENS = ["wardrobe", "outfits", "week", "plan", "upload", "stylist", "account"];
+// Screens in the new Catppuccin Mocha look.
+const MOCHA = ["home", "stylist", "account"];
+// Which navigation entry a screen belongs to.
+const NAV_FOR = { outfits: "wardrobe", outfit: "wardrobe", week: "plan" };
 
 const MATERIALS = [
   ["cotton", "Cotton"],
@@ -88,9 +57,11 @@ export default function App() {
   // `?tab=plan` is used by the installed app's home-screen shortcut.
   const [screen, setScreen] = useState(() => {
     const tab = new URLSearchParams(window.location.search).get("tab");
-    return ["wardrobe", "outfits", "week", "plan", "upload"].includes(tab) ? tab : "wardrobe";
+    return SCREENS.includes(tab) ? tab : "home";
   });
   const [items, setItems] = useState([]);
+  const [wardrobeStatus, setWardrobeStatus] = useState("loading"); // loading | ready | error
+  const [planRequest, setPlanRequest] = useState(null); // from "Plan ahead" on the home screen
   const [currentIdx, setCurrentIdx] = useState(0);
   const [animating, setAnimating] = useState(false);
   const [outfit, setOutfit] = useState(null);
@@ -117,10 +88,14 @@ export default function App() {
   async function fetchWardrobe() {
     try {
       const res = await fetch(`${API_BASE}/wardrobe/`);
+      if (!res.ok) throw new Error("Wardrobe unavailable");
       const data = await res.json();
       setItems(data.items || []);
       setCurrentIdx(0);
+      setWardrobeStatus("ready");
     } catch {
+      // A failed refresh keeps the pieces already on screen.
+      setWardrobeStatus((s) => (s === "ready" ? s : "error"));
       showToast("Can’t reach the wardrobe server. Try again in a minute.");
     }
   }
@@ -247,17 +222,29 @@ export default function App() {
     return items.find((i) => i.id === id);
   }
 
-  const activeTab = screen === "outfit" || screen === "outfits" ? "wardrobe" : screen;
+  function go(next) {
+    setScreen(next);
+    window.scrollTo(0, 0);
+  }
+
   // The URL also remembers the Outfits view inside Wardrobe.
   const urlTab = screen === "outfit" ? "wardrobe" : screen;
+  const mocha = MOCHA.includes(screen);
+  // The home screen reports a failed wardrobe load itself, with a retry.
+  const showToastNow = toast && !(screen === "home" && wardrobeStatus === "error");
 
   // Keep ?tab= in the URL so refreshes and shared links land on the same tab.
   useEffect(() => {
     const url = new URL(window.location.href);
-    if (urlTab === "wardrobe") url.searchParams.delete("tab");
+    if (urlTab === "home") url.searchParams.delete("tab");
     else url.searchParams.set("tab", urlTab);
     window.history.replaceState(null, "", url);
   }, [urlTab]);
+
+  // Match the phone's status bar to the screen.
+  useEffect(() => {
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", mocha ? "#1e1e2e" : "#08080a");
+  }, [mocha]);
 
   const wardrobeHeader = (
     <div className="wardrobe-header">
@@ -282,13 +269,15 @@ export default function App() {
   );
 
   return (
-    <>
+    <div className={`shell ${mocha ? "mocha" : ""}`}>
       <div className="ambient-bg" aria-hidden />
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
+      <AppNav active={NAV_FOR[screen] || screen} onGo={go} />
 
+      <div className="shell-main">
       <div className="app">
-        <a className="skip-link" href="#main">
-          Skip to content
-        </a>
         {loading && (
           <div className="loading-overlay" role="status">
             <div className="spinner-ring" />
@@ -296,33 +285,32 @@ export default function App() {
           </div>
         )}
 
-        <div aria-live="polite">{toast && <div className="toast">{toast}</div>}</div>
-
-        <nav className="nav">
-          <span className="nav-logo" translate="no">
-            Pocket Vogue
-          </span>
-          <div className="nav-tabs">
-            {TABS.map((t) => (
-              <button
-                key={t.id}
-                className={`nav-tab ${activeTab === t.id ? "active" : ""}`}
-                onClick={() => setScreen(t.id)}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
-          <button
-            className="nav-add"
-            aria-label="Add items"
-            onClick={() => setScreen("upload")}
-          >
-            +
-          </button>
-        </nav>
+        <div aria-live="polite">{showToastNow && <div className="toast">{toast}</div>}</div>
 
         <main id="main" className="main" tabIndex={-1}>
+        {/* HOME SCREEN */}
+        {screen === "home" && (
+          <Home
+            items={items}
+            wardrobeStatus={wardrobeStatus}
+            onReload={() => {
+              setWardrobeStatus("loading");
+              fetchWardrobe();
+            }}
+            onGo={go}
+            onOpenItem={(id) => {
+              setCurrentIdx(Math.max(0, items.findIndex((i) => i.id === id)));
+              go("wardrobe");
+            }}
+            onPlan={(request) => {
+              setPlanRequest(request);
+              go("plan");
+            }}
+          />
+        )}
+
+        {(screen === "stylist" || screen === "account") && <StubScreen name={screen} onGo={go} />}
+
         {/* WARDROBE SCREEN */}
         {screen === "wardrobe" && (
           <div className="wardrobe-screen screen-enter" key="wardrobe">
@@ -531,13 +519,28 @@ export default function App() {
           </div>
         )}
 
-        {/* PLAN SCREEN */}
+        {/* PLAN SCREENS */}
+        {(screen === "plan" || screen === "week") && (
+          <div className="wardrobe-switch plans-switch" role="group" aria-label="Show">
+            <button className={screen === "plan" ? "on" : ""} aria-pressed={screen === "plan"} onClick={() => setScreen("plan")}>
+              Plan
+            </button>
+            <button className={screen === "week" ? "on" : ""} aria-pressed={screen === "week"} onClick={() => setScreen("week")}>
+              This week
+            </button>
+          </div>
+        )}
         {screen === "week" && (
           <WeekView items={items} onAddItems={() => setScreen("upload")} />
         )}
 
         {screen === "plan" && (
-          <TripPlanner items={items} onAddItems={() => setScreen("upload")} />
+          <TripPlanner
+            items={items}
+            onAddItems={() => setScreen("upload")}
+            request={planRequest}
+            onRequestDone={() => setPlanRequest(null)}
+          />
         )}
 
         {/* UPLOAD SCREEN */}
@@ -618,24 +621,8 @@ export default function App() {
           </div>
         )}
         </main>
-
-        {/* Bottom tab bar (phones) */}
-        <nav className="tabbar" aria-label="Sections">
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              className={`tabbar-btn ${activeTab === t.id ? "active" : ""}`}
-              onClick={() => setScreen(t.id)}
-              aria-current={activeTab === t.id ? "page" : undefined}
-            >
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                {t.icon}
-              </svg>
-              <span>{t.label}</span>
-            </button>
-          ))}
-        </nav>
       </div>
-    </>
+      </div>
+    </div>
   );
 }

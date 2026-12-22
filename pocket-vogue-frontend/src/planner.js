@@ -25,6 +25,9 @@ export const OCCASIONS = [
 ];
 const OCC_BY_ID = Object.fromEntries(OCCASIONS.map((o) => [o.id, o]));
 
+// Sunday-first, as Date#getDay() counts. Weekdays default to work.
+export const DEFAULT_ROUTINE = ["casual", "work", "work", "work", "work", "work", "casual"];
+
 export const CLIMATES = [
   { id: "cold", label: "Cold", tMax: 4, tMin: -2 },
   { id: "cool", label: "Cool", tMax: 13, tMin: 7 },
@@ -159,7 +162,7 @@ const BAND_ADVICE = {
   hot: "Hot — keep it minimal and airy.",
 };
 
-function describeDay(day) {
+export function describeDay(day) {
   const w = day.weather || {};
   const tMax = w.tMax ?? 20;
   const tMin = w.tMin ?? tMax - 6;
@@ -198,7 +201,7 @@ function pairColor(a, b) {
   return s;
 }
 
-function comboScore(c, day) {
+export function comboScore(c, day) {
   const { top, bottom, outer, shoes } = c;
   const id = day.occ.id;
   let s = 0;

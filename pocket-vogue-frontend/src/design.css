@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap');
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -54,73 +54,6 @@ body {
   .app {
     max-width: 1080px;
   }
-}
-
-/* NAV */
-.nav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 20px 24px 16px;
-  border-bottom: 1px solid var(--border);
-  background: rgba(8,8,10,0.5);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  position: sticky;
-  top: 0;
-  z-index: 50;
-}
-.nav-logo {
-  font-family: 'Playfair Display', serif;
-  font-style: italic;
-  font-size: 20px;
-  background: linear-gradient(135deg, var(--gold-light), var(--gold));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  letter-spacing: 0.02em;
-}
-.nav-tabs {
-  display: flex;
-  gap: 2px;
-  background: var(--surface);
-  border-radius: 10px;
-  padding: 3px;
-  border: 1px solid var(--border);
-}
-.nav-tab {
-  font-size: 13px;
-  font-family: 'Inter', sans-serif;
-  color: var(--text-dim);
-  padding: 6px 16px;
-  border-radius: 8px;
-  cursor: pointer;
-  border: none;
-  background: transparent;
-  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, opacity 0.25s ease, transform 0.25s ease;
-  font-weight: 500;
-  position: relative;
-}
-.nav-tab.active {
-  background: rgba(212,165,116,0.12);
-  color: var(--accent);
-}
-.nav-add {
-  width: 34px; height: 34px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--gold-light), var(--gold));
-  color: #08080a;
-  border: none;
-  font-size: 18px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 300;
-  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, opacity 0.25s ease, transform 0.25s ease;
-}
-.nav-add:hover {
-  transform: scale(1.08);
 }
 
 /* SCREEN TRANSITIONS */
@@ -752,6 +685,7 @@ input[type="file"] { display: none; }
 html { -webkit-tap-highlight-color: transparent; color-scheme: dark; }
 @media (pointer: fine) { html { overscroll-behavior: none; } }
 .app { min-height: 100dvh; }
+@media (max-width: 899px) { .app { min-height: calc(100dvh - var(--nav-height)); } }
 button { touch-action: manipulation; font: inherit; color: inherit; }
 h1, h2, h3 { text-wrap: balance; }
 .main { flex: 1; display: flex; flex-direction: column; }
@@ -793,50 +727,10 @@ button.upload-dropzone { width: 100%; padding: 52px 24px; align-items: center; }
   }
 }
 
-.tabbar { display: none; }
-
-@media (max-width: 767px) {
-  .nav {
-    padding: calc(env(safe-area-inset-top) + 14px) 20px 12px;
-  }
-  .nav-tabs, .nav-add { display: none; }
-  .app {
-    padding-bottom: calc(68px + env(safe-area-inset-bottom));
-  }
-  .tabbar {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    position: fixed;
-    left: 0; right: 0; bottom: 0;
-    z-index: 60;
-    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
-    background: rgba(8,8,10,0.85);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border-top: 1px solid var(--border);
-  }
-  .tabbar-btn {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 3px;
-    min-height: 52px;
-    justify-content: center;
-    background: none;
-    border: none;
-    color: var(--text-dim);
-    font: 500 13px 'Inter', sans-serif;
-    cursor: pointer;
-    transition: color 0.2s ease;
-  }
-  .tabbar-btn.active { color: var(--gold-light); }
-  .toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
-  .wardrobe-header { padding: 28px 24px 0; }
-}
-
-/* Installed app (standalone): no browser chrome, so keep content off the notch. */
-@media (display-mode: standalone) and (min-width: 768px) {
-  .nav { padding-top: calc(env(safe-area-inset-top) + 20px); }
+/* Below 900px the main navigation is a bottom bar (see home.css). */
+@media (max-width: 899px) {
+  .toast { bottom: calc(var(--nav-height) + 16px); }
+  .wardrobe-header { padding: calc(28px + env(safe-area-inset-top)) 24px 0; }
 }
 
 /* Hover: lighten the one accent instead of glowing. */
@@ -844,7 +738,6 @@ button.upload-dropzone { width: 100%; padding: 52px 24px; align-items: center; }
 .upload-submit-btn:hover:not(:disabled) { background: var(--gold-light); }
 .generate-btn:disabled:hover,
 .upload-submit-btn:disabled:hover { transform: none; }
-.nav-add:hover { background: var(--gold-light); }
 .card-footer, .card-type, .card-sub,
 .upload-dropzone-label, .upload-dropzone-hint { display: block; }
 .upload-dropzone-label, .upload-dropzone-hint { text-align: center; }

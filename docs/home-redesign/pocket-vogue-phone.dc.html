@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pocket Vogue home screen A vs B</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+.pvscroll::-webkit-scrollbar{display:none}
+.pvscroll>*{flex-shrink:0}
+</style>
+</helmet>
+<div style="width: 470px; height: 1000px; box-sizing: border-box; background: #E7E3DD; padding: 24px 40px; display: flex; flex-direction: column; align-items: center; gap: 20px">
+
+<div role="group" aria-label="Choose home screen" style="display: flex; gap: 4px; padding: 4px; background: #FFFFFF; border-radius: 999px; box-shadow: 0 1px 2px rgba(0,0,0,.08)">
+<button onClick="{{ pickA }}" aria-pressed="{{ isA }}" style="border: 0; border-radius: 999px; padding: 0 18px; height: 44px; font-size: 14px; font-weight: 600; background: {{ aBg }}; color: {{ aFg }}">A · Same layout</button>
+<button onClick="{{ pickB }}" aria-pressed="{{ isB }}" style="border: 0; border-radius: 999px; padding: 0 18px; height: 44px; font-size: 14px; font-weight: 600; background: {{ bBg }}; color: {{ bFg }}">B · Loose take</button>
+</div>
+
+<sc-if value="{{ isA }}" hint-placeholder-val="{{ true }}">
+<div style="width: 390px; height: 844px; border-radius: 44px; overflow: hidden; background: #16141A; color: #F4F0EA; display: flex; flex-direction: column; box-shadow: 0 20px 50px rgba(0,0,0,.25)">
+<div class="pvscroll" style="flex: 1; overflow-y: auto; padding: 28px 20px 16px; display: flex; flex-direction: column; gap: 16px">
+
+<div style="display: flex; align-items: center; justify-content: space-between; height: 44px">
+<div style="display: flex; align-items: center; gap: 10px">
+<div style="width: 34px; height: 34px; border-radius: 10px; background: #E8836B; display: flex; align-items: center; justify-content: center">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1A1210" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .6-2 2v1"/><path d="M12 11 3 17.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5L12 11"/></svg>
+</div>
+<span style="font-family: Fraunces, serif; font-size: 20px; font-weight: 600">Pocket Vogue</span>
+</div>
+<button aria-label="Plan by day" style="width: 44px; height: 44px; border-radius: 12px; border: 0; background: #24212A; color: #F4F0EA; display: flex; align-items: center; justify-content: center">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+</button>
+</div>
+
+<div style="background: #2A2431; border-radius: 22px; padding: 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-family: Fraunces, serif; font-size: 24px; font-weight: 600">Ask your stylist</span>
+<span style="font-size: 13px; color: #B9B1C2">Outfits, colors, fit, occasions</span>
+<button style="margin-top: 10px; align-self: flex-start; height: 44px; padding: 0 18px; border-radius: 999px; border: 0; background: #E8836B; color: #1A1210; font-size: 14px; font-weight: 600">Open chat →</button>
+</div>
+<svg aria-hidden="true" width="96" height="96" viewBox="0 0 96 96" fill="none" stroke="#E8836B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M48 20a7 7 0 1 1 7 7c-3.5 0-7 2-7 6v4"/><path d="M48 37 12 62c-3 2-1.5 6 2 6h68c3.5 0 5-4 2-6L48 37"/><circle cx="72" cy="22" r="3" fill="#E8836B"/><circle cx="82" cy="34" r="2" fill="#E8836B"/></svg>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<button style="grid-row: span 2; border: 0; text-align: left; border-radius: 20px; background: #E8836B; color: #1A1210; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; min-height: 216px">
+<svg aria-hidden="true" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M8 3 4 6l2 4 2-1v12h8V9l2 1 2-4-4-3c0 2-1.8 3-4 3S8 5 8 3Z"/></svg>
+<span style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-family: Fraunces, serif; font-size: 22px; font-weight: 600; line-height: 1.15">Generate an outfit</span>
+<span style="font-size: 12px; font-weight: 500">From what you own</span>
+</span>
+</button>
+<button style="border: 0; text-align: left; border-radius: 20px; background: #24212A; color: #F4F0EA; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-height: 102px">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E8836B" stroke-width="1.8" stroke-linecap="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+<span style="font-size: 15px; font-weight: 600">Add items</span>
+<span style="font-size: 12px; color: #B9B1C2">Upload several photos</span>
+</button>
+<button style="border: 0; text-align: left; border-radius: 20px; background: #24212A; color: #F4F0EA; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-height: 102px">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E8836B" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+<span style="font-size: 15px; font-weight: 600">Find similar</span>
+<span style="font-size: 12px; color: #B9B1C2">Match by photo</span>
+</button>
+</div>
+
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<span style="font-size: 15px; font-weight: 600">Quick actions</span>
+<a href="#" style="font-size: 13px; color: #B9B1C2">All ›</a>
+</div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{ quick }}" as="q" hint-placeholder-count="4">
+<button style="border: 0; background: transparent; color: #F4F0EA; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0">
+<span style="width: 64px; height: 64px; border-radius: 18px; background: #24212A; display: flex; align-items: center; justify-content: center; font-family: Fraunces, serif; font-size: 22px; color: #E8836B">{{ q.mark }}</span>
+<span style="font-size: 12px; color: #D8D2DF; text-align: center">{{ q.label }}</span>
+</button>
+</sc-for>
+</div>
+
+<div style="background: #24212A; border-radius: 18px; padding: 14px; display: flex; align-items: center; gap: 12px">
+<div style="width: 48px; height: 48px; border-radius: 12px; background: #F4F0EA; display: flex; align-items: center; justify-content: center">
+<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#16141A" stroke-width="1.6" stroke-linejoin="round"><path d="M8 3 4 6l2 4 2-1v12h8V9l2 1 2-4-4-3c0 2-1.8 3-4 3S8 5 8 3Z"/></svg>
+</div>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 15px; font-weight: 600">Today's outfit</span>
+<span style="font-size: 12px; color: #B9B1C2">A fresh look from your rack every day</span>
+</div>
+<button aria-label="See today's outfit" style="width: 44px; height: 44px; border: 0; border-radius: 12px; background: #2F2A36; color: #E8836B; font-size: 20px">›</button>
+</div>
+</div>
+
+<nav aria-label="Main" style="height: 84px; background: #1D1B22; display: flex; align-items: center; justify-content: space-around; padding: 0 10px 10px">
+<a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; color: #E8836B; min-width: 44px">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 11 12 4l8 7v9H4z"/></svg>Home</a>
+<a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; color: #B9B1C2; min-width: 44px">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .6-2 2v1"/><path d="M12 11 3 17.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5L12 11"/></svg>Wardrobe</a>
+<button aria-label="Ask stylist" style="width: 56px; height: 56px; margin-top: -24px; border-radius: 50%; border: 4px solid #16141A; background: #E8836B; color: #1A1210; font-size: 26px; font-weight: 500">+</button>
+<a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; color: #B9B1C2; min-width: 44px">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>Outfits</a>
+<a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; color: #B9B1C2; min-width: 44px">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Account</a>
+</nav>
+</div>
+</sc-if>
+
+<sc-if value="{{ isB }}" hint-placeholder-val="{{ false }}">
+<div style="width: 390px; height: 844px; border-radius: 44px; overflow: hidden; background: #1E1E2E; color: #CDD6F4; display: flex; flex-direction: column; box-shadow: 0 20px 50px rgba(0,0,0,.18)">
+<div class="pvscroll" style="flex: 1; overflow-y: auto; padding: 28px 20px 16px; display: flex; flex-direction: column; gap: 18px">
+
+<div style="display: flex; align-items: flex-end; justify-content: space-between">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #A6ADC8">Tuesday</span>
+<span style="font-family: Fraunces, serif; font-size: 30px; font-weight: 600; line-height: 1.1">Pocket Vogue</span>
+</div>
+<button aria-label="Account" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid #45475A; background: #313244; color: #CDD6F4; display: flex; align-items: center; justify-content: center">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>
+</button>
+</div>
+
+<div style="background: #313244; border-radius: 24px; padding: 18px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 1px 2px rgba(0,0,0,.05)">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<span style="font-family: Fraunces, serif; font-size: 22px; font-weight: 600">Today's look</span>
+<span style="font-size: 12px; font-weight: 600; color: #A6E3A1; background: #45475A; padding: 6px 10px; border-radius: 999px">Smart casual</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{ look }}" as="g" hint-placeholder-count="3">
+<div style="height: 120px; border-radius: 16px; background: #1E1E2E; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px">
+<sc-if value="{{ g.shirt }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#CDD6F4" stroke-width="1.4" stroke-linejoin="round"><path d="M8 3 4 6l2 4 2-1v12h8V9l2 1 2-4-4-3c0 2-1.8 3-4 3S8 5 8 3Z"/></svg></sc-if>
+<sc-if value="{{ g.pants }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#CDD6F4" stroke-width="1.4" stroke-linejoin="round"><path d="M7 3h10l1 18h-4l-2-11-2 11H6z"/></svg></sc-if>
+<sc-if value="{{ g.shoe }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#CDD6F4" stroke-width="1.4" stroke-linejoin="round"><path d="M3 15h8l3-3 4 1c2 .5 3 2 3 4v1H3z"/></svg></sc-if>
+<sc-if value="{{ g.jacket }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#CDD6F4" stroke-width="1.4" stroke-linejoin="round"><path d="M8 3 3 7v14h6V12l3 3 3-3v9h6V7l-5-4-4 5z"/></svg></sc-if>
+<sc-if value="{{ g.knit }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#CDD6F4" stroke-width="1.4" stroke-linejoin="round"><path d="M8 4h8l4 4-2 3-2-1v11H8V10l-2 1-2-3z"/></svg></sc-if>
+<span style="font-size: 12px; color: #BAC2DE">{{ g.label }}</span>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; gap: 8px">
+<button style="flex: 1; height: 44px; border-radius: 999px; border: 1px solid #45475A; background: transparent; color: #CDD6F4; font-size: 14px; font-weight: 600">Swap a piece</button>
+<button style="flex: 1; height: 44px; border-radius: 999px; border: 0; background: #CBA6F7; color: #11111B; font-size: 14px; font-weight: 600">Wear this</button>
+</div>
+</div>
+
+<label style="display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 16px; border-radius: 999px; background: #313244; border: 1px solid #45475A">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#CBA6F7" stroke-width="2" stroke-linecap="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2"/></svg>
+<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Ask your stylist</span>
+<input placeholder="Ask your stylist anything" style="flex: 1; border: 0; outline: none; background: transparent; font-family: inherit; font-size: 14px; color: #CDD6F4">
+</label>
+
+<div style="background: #CBA6F7; color: #11111B; border-radius: 24px; padding: 18px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-family: Fraunces, serif; font-size: 22px; font-weight: 600">Plan ahead</span>
+<span style="font-size: 13px; color: #181825">Outfits for each day, matched to the occasion</span>
+</div>
+<div style="display: flex; align-items: center; gap: 10px">
+<button aria-label="Fewer days" onClick="{{ fewer }}" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid #11111B; background: transparent; color: #11111B; font-size: 20px">−</button>
+<span style="min-width: 64px; text-align: center; font-size: 16px; font-weight: 600">{{ daysLabel }}</span>
+<button aria-label="More days" onClick="{{ more }}" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid #11111B; background: transparent; color: #11111B; font-size: 20px">+</button>
+<span style="flex: 1"></span>
+<button style="height: 44px; padding: 0 16px; border-radius: 999px; border: 0; background: #11111B; color: #CDD6F4; font-size: 14px; font-weight: 600">Plan</button>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<sc-for list="{{ occasions }}" as="o" hint-placeholder-count="4">
+<button onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid #11111B; font-size: 13px; font-weight: 500; background: {{ o.bg }}; color: {{ o.fg }}">{{ o.label }}</button>
+</sc-for>
+</div>
+</div>
+
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<span style="font-family: Fraunces, serif; font-size: 20px; font-weight: 600">The rack</span>
+<a href="#" style="font-size: 13px; font-weight: 600; color: #CBA6F7">See all ›</a>
+</div>
+<div class="pvscroll" style="display: flex; gap: 10px; overflow-x: auto; margin: 0 -20px; padding: 0 20px 4px">
+<sc-for list="{{ rack }}" as="r" hint-placeholder-count="5">
+<div style="flex: 0 0 96px; height: 120px; border-radius: 16px; background: #313244; border: 1px solid #45475A; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px">
+<sc-if value="{{ r.shirt }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#CDD6F4" stroke-width="1.4" stroke-linejoin="round"><path d="M8 3 4 6l2 4 2-1v12h8V9l2 1 2-4-4-3c0 2-1.8 3-4 3S8 5 8 3Z"/></svg></sc-if>
+<sc-if value="{{ r.pants }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#CDD6F4" stroke-width="1.4" stroke-linejoin="round"><path d="M7 3h10l1 18h-4l-2-11-2 11H6z"/></svg></sc-if>
+<sc-if value="{{ r.shoe }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#CDD6F4" stroke-width="1.4" stroke-linejoin="round"><path d="M3 15h8l3-3 4 1c2 .5 3 2 3 4v1H3z"/></svg></sc-if>
+<sc-if value="{{ r.jacket }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#CDD6F4" stroke-width="1.4" stroke-linejoin="round"><path d="M8 3 3 7v14h6V12l3 3 3-3v9h6V7l-5-4-4 5z"/></svg></sc-if>
+<sc-if value="{{ r.knit }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#CDD6F4" stroke-width="1.4" stroke-linejoin="round"><path d="M8 4h8l4 4-2 3-2-1v11H8V10l-2 1-2-3z"/></svg></sc-if>
+<span style="font-size: 12px; color: #BAC2DE">{{ r.label }}</span>
+</div>
+</sc-for>
+</div>
+</div>
+
+<nav aria-label="Main" style="height: 84px; background: #181825; border-top: 1px solid #313244; display: flex; align-items: center; justify-content: space-around; padding: 0 10px 10px">
+<a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: #CBA6F7; min-width: 44px">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 11 12 4l8 7v9H4z"/></svg>Today</a>
+<a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; color: #A6ADC8; min-width: 44px">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .6-2 2v1"/><path d="M12 11 3 17.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5L12 11"/></svg>Rack</a>
+<button aria-label="Add items" style="width: 52px; height: 52px; border-radius: 16px; border: 0; background: #CBA6F7; color: #11111B; font-size: 24px">+</button>
+<a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; color: #A6ADC8; min-width: 44px">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Plans</a>
+<a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; color: #A6ADC8; min-width: 44px">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5h14v11H9l-4 4z"/></svg>Stylist</a>
+</nav>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["a","b"],"default":"a"},"$preview":{"width":470,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.state || {};
+    const v = s.v || this.props.variant || 'a';
+    const days = s.days || 3;
+    const occ = s.occ || 'Work';
+    const k = (n, label) => ({ label, shirt: n === 'shirt', pants: n === 'pants', shoe: n === 'shoe', jacket: n === 'jacket', knit: n === 'knit' });
+    const on = (x) => x === v;
+    return {
+      isA: on('a'), isB: on('b'),
+      pickA: () => this.setState({ v: 'a' }),
+      pickB: () => this.setState({ v: 'b' }),
+      aBg: on('a') ? '#16141A' : 'transparent', aFg: on('a') ? '#FFFFFF' : '#4F4942',
+      bBg: on('b') ? '#16141A' : 'transparent', bFg: on('b') ? '#FFFFFF' : '#4F4942',
+      quick: [
+        { mark: '7', label: 'Plan days' },
+        { mark: '◎', label: 'My colors' },
+        { mark: '▦', label: 'Capsule' },
+        { mark: '✈', label: 'Pack a bag' }
+      ],
+      look: [k('jacket', 'Jacket'), k('pants', 'Trousers'), k('shoe', 'Loafers')],
+      rack: [k('shirt', 'Tee'), k('knit', 'Knit'), k('jacket', 'Blazer'), k('pants', 'Chinos'), k('shoe', 'Sneakers')],
+      daysLabel: days + (days === 1 ? ' day' : ' days'),
+      fewer: () => this.setState({ days: Math.max(1, days - 1) }),
+      more: () => this.setState({ days: Math.min(14, days + 1) }),
+      occasions: ['Work', 'Trip', 'Dinner', 'Weekend'].map((l) => ({
+        label: l, on: l === occ,
+        bg: l === occ ? '#11111B' : 'transparent',
+        fg: l === occ ? '#CDD6F4' : '#11111B',
+        pick: () => this.setState({ occ: l })
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

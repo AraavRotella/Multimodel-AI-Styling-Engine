@@ -80,7 +80,7 @@
   .ob-screen { padding: 32px 48px 56px; }
   .ob-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (min-width: 1024px) {
+@media (min-width: 1240px) {
   .ob-screen { padding: 32px 0 64px; }
   .ob-toolbar { flex-direction: row; justify-content: space-between; align-items: center; }
   .ob-new { width: auto; padding: 14px 28px; flex-shrink: 0; }

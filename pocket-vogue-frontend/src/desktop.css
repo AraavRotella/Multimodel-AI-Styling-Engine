@@ -1,5 +1,5 @@
 /* ==========================================
-   DESKTOP LAYOUTS (≥ 1024px)
+   DESKTOP LAYOUTS (≥ 1240px, sidebar included)
    Phones keep the single-column app; wide screens get layouts that use the
    space: wardrobe browser, side-by-side planner, two-column upload/outfit.
    ========================================== */
@@ -12,17 +12,8 @@
 .upload-side { flex: 1; display: flex; flex-direction: column; gap: 18px; }
 .pv-layout { display: flex; flex-direction: column; gap: 20px; }
 
-@media (min-width: 1024px) {
+@media (min-width: 1240px) {
   .app { max-width: 1280px; padding: 0 40px; }
-  /* The bar stays opaque and runs edge to edge, so content never shows
-     through it or beside it when scrolled. */
-  .nav {
-    padding-left: 0;
-    padding-right: 0;
-    background: #08080a;
-    box-shadow: 0 0 0 100vmax #08080a;
-    clip-path: inset(0 -100vmax);
-  }
 
   /* ---------- Wardrobe: featured piece + every piece ---------- */
   .wardrobe-header { padding: 48px 0 0; }
@@ -33,7 +24,7 @@
     align-items: start;
     padding: 32px 0 64px;
   }
-  .wardrobe-feature { position: sticky; top: 104px; }
+  .wardrobe-feature { position: sticky; top: 32px; }
   .wardrobe-feature .carousel-area { padding: 0 0 16px; overflow: visible; }
   .wardrobe-feature .carousel-track { height: 460px; margin-bottom: 16px; }
   .wardrobe-feature .carousel-item.pos-center { width: 360px; height: 460px; }
@@ -170,7 +161,7 @@
   .pv-coverage strong { font-size: 24px; font-weight: 600; color: #fff; font-variant-numeric: tabular-nums; }
   .pv-coverage .pv-link { display: inline; padding: 0; }
 
-  .pv-result { scroll-margin-top: 96px; }
+  .pv-result { scroll-margin-top: 24px; }
   .pv-pack-items { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .pv-days { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   .pv-outfit { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
