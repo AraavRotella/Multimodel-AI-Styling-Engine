@@ -6,7 +6,9 @@ import {
   EYES,
   FACIAL_HAIR,
   GLASSES,
-  HAIR,
+  GENDERS,
+  HAIR_GROUPS,
+  hairGroup,
   HAIR_COLORS,
   paint,
   randomAvatar,
@@ -56,20 +58,45 @@ function Scenes({ value, onPick }) {
   );
 }
 
-/** Options shown as your own face with that option on. */
-function Faces({ title, options, field, avatar, onPick }) {
+/** Options shown as your own character with that option on: the face, or all of it with `whole`. */
+function Faces({ title, options, field, avatar, onPick, whole, outfit, children }) {
   return (
     <fieldset className="avatar-group">
       <legend>{title}</legend>
+      {children}
       <div className="avatar-faces">
         {options.map((o) => (
           <button key={o.id} type="button" aria-pressed={avatar[field] === o.id} onClick={() => onPick(o.id)}>
-            <Avatar avatar={{ ...avatar, [field]: o.id }} crop="head" />
+            <Avatar avatar={{ ...avatar, [field]: o.id }} outfit={outfit} crop={whole ? undefined : "head"} className={whole ? "whole" : ""} />
             <span>{o.label}</span>
           </button>
         ))}
       </div>
     </fieldset>
+  );
+}
+
+/** Hairstyles, one length at a time. */
+function Hair({ avatar, onPick }) {
+  // Follows the character, so "Surprise me" opens the group it picked from.
+  const own = hairGroup(avatar.hair);
+  const [open, setOpen] = useState({ hair: avatar.hair, group: own });
+  if (open.hair !== avatar.hair) setOpen({ hair: avatar.hair, group: own });
+  return (
+    <Faces title="Hair" options={open.group.styles} field="hair" avatar={avatar} onPick={onPick}>
+      <div className="avatar-tabs" role="group" aria-label="Hair length">
+        {HAIR_GROUPS.map((g) => (
+          <button
+            key={g.id}
+            type="button"
+            aria-pressed={open.group.id === g.id}
+            onClick={() => setOpen({ hair: avatar.hair, group: g })}
+          >
+            {g.label}
+          </button>
+        ))}
+      </div>
+    </Faces>
   );
 }
 
@@ -83,7 +110,7 @@ function download(avatar, outfit) {
 }
 
 export default function AvatarScreen({ avatar: saved, onChange, items, styleId }) {
-  const [first] = useState(randomAvatar);
+  const [first] = useState(() => randomAvatar());
   const [dance, setDance] = useState(0); // goes up by one for each dance
   const avatar = saved || first;
   // Opening this screen for the first time keeps the character it shows.
@@ -115,7 +142,7 @@ export default function AvatarScreen({ avatar: saved, onChange, items, styleId }
           <Avatar avatar={avatar} outfit={outfit} animate dance={dance} className="big" />
         </button>
         <div className="avatar-actions">
-          <button type="button" className="pixel-btn primary" onClick={() => onChange(randomAvatar())}>
+          <button type="button" className="pixel-btn primary" onClick={() => onChange(randomAvatar(avatar.gender))}>
             Surprise me
           </button>
           <button type="button" className="pixel-btn" onClick={() => download(avatar, outfit)}>
@@ -124,10 +151,11 @@ export default function AvatarScreen({ avatar: saved, onChange, items, styleId }
         </div>
       </div>
       <div className="avatar-options">
+        <Faces title="Gender" options={GENDERS} field="gender" avatar={avatar} outfit={outfit} whole onPick={set("gender")} />
         <Swatches title="Skin" options={SKINS} value={avatar.skin} onPick={set("skin")} />
-        <Faces title="Hair" options={HAIR} field="hair" avatar={avatar} onPick={set("hair")} />
+        <Hair avatar={avatar} onPick={set("hair")} />
         <Swatches
-          title={avatar.hair === "scarf" ? "Scarf color" : "Hair color"}
+          title={hairGroup(avatar.hair).id === "covered" ? "Headwear color" : "Hair color"}
           options={HAIR_COLORS}
           value={avatar.hairColor}
           onPick={set("hairColor")}
