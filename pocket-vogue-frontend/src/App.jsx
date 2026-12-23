@@ -8,6 +8,8 @@ import { useSavedOutfits } from "./outfits";
 import Home from "./Home";
 import AppNav from "./AppNav";
 import StubScreen from "./StubScreen";
+import AvatarScreen from "./AvatarScreen";
+import { usePersistent } from "./util";
 import { API_BASE, fetchOutfit } from "./api";
 import { useStyles } from "./useStyles";
 import "./desktop.css";
@@ -62,6 +64,7 @@ export default function App() {
   });
   const [items, setItems] = useState([]);
   const [wardrobeStatus, setWardrobeStatus] = useState("loading"); // loading | ready | error
+  const [avatar, setAvatar] = usePersistent("pv.avatar", null); // null until one is made
   const styling = useStyles(items, wardrobeStatus === "ready");
   const [planRequest, setPlanRequest] = useState(null); // from "Plan ahead" on the home screen
   const [currentIdx, setCurrentIdx] = useState(0);
@@ -293,6 +296,7 @@ export default function App() {
             items={styling.styledItems}
             wardrobeStatus={wardrobeStatus}
             styling={styling}
+            avatar={avatar}
             onReload={() => {
               setWardrobeStatus("loading");
               fetchWardrobe();
@@ -309,7 +313,11 @@ export default function App() {
           />
         )}
 
-        {(screen === "stylist" || screen === "account") && <StubScreen name={screen} onGo={go} />}
+        {screen === "stylist" && <StubScreen name={screen} onGo={go} />}
+
+        {screen === "account" && (
+          <AvatarScreen avatar={avatar} onChange={setAvatar} items={styling.styledItems} styleId={styling.styleId} />
+        )}
 
         {/* WARDROBE SCREEN */}
         {screen === "wardrobe" && (

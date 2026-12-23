@@ -1,15 +1,10 @@
-// STUB: screens in the new navigation that have no backend yet. They say so
-// plainly and never show invented results.
+// STUB: a screen in the navigation that has no backend yet. It says so plainly
+// and never shows invented results.
 const STUBS = {
   stylist: {
     title: "Stylist",
     text: "Asking the stylist isn’t available yet. For now you can style an outfit around any piece in your rack.",
     action: { label: "Open the rack", to: "wardrobe" },
-  },
-  account: {
-    title: "Account",
-    text: "Accounts aren’t available yet. Everyone using this app shares one wardrobe. Saved outfits, plan settings and what you wore stay on this device.",
-    action: { label: "Back to today", to: "home" },
   },
 };
 
