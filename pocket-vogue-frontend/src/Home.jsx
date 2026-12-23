@@ -249,7 +249,7 @@ function TodayLook({ items, wardrobeStatus, styling, avatar, today, onReload, on
           className={`home-avatar ${avatar ? "" : "empty"}`}
           aria-label={avatar ? "Your avatar, wearing this look: edit" : "Make your avatar"}
         >
-          {avatar ? <Avatar avatar={avatar} outfit={pieces} blink /> : <span>Make your avatar</span>}
+          {avatar ? <Avatar avatar={avatar} outfit={pieces} animate /> : <span>Make your avatar</span>}
         </ScreenLink>
         <div className="home-look-title">
           <h2 id="home-look-title" className="home-h2">

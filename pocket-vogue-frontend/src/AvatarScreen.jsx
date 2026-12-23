@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import Avatar from "./Avatar";
+import Avatar, { Scene } from "./Avatar";
 import {
-  backdropHex,
-  BACKDROPS,
   drawAvatar,
+  drawScene,
   EYES,
   FACIAL_HAIR,
   GLASSES,
@@ -11,6 +10,7 @@ import {
   HAIR_COLORS,
   paint,
   randomAvatar,
+  SCENES,
   SIZE,
   SKINS,
 } from "./pixelAvatar";
@@ -39,6 +39,23 @@ function Swatches({ title, options, value, onPick }) {
   );
 }
 
+/** Backdrops, shown as tiny pictures of themselves. */
+function Scenes({ value, onPick }) {
+  return (
+    <fieldset className="avatar-group">
+      <legend>World</legend>
+      <div className="avatar-faces">
+        {SCENES.map((o) => (
+          <button key={o.id} type="button" aria-pressed={value === o.id} onClick={() => onPick(o.id)}>
+            <Scene id={o.id} />
+            <span>{o.label}</span>
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
 /** Options shown as your own face with that option on. */
 function Faces({ title, options, field, avatar, onPick }) {
   return (
@@ -58,7 +75,7 @@ function Faces({ title, options, field, avatar, onPick }) {
 
 function download(avatar, outfit) {
   const canvas = document.createElement("canvas");
-  paint(canvas, drawAvatar(avatar, outfit), { x: 0, y: 0, size: SIZE }, 20, backdropHex(avatar));
+  paint(canvas, drawAvatar(avatar, outfit), { x: 0, y: 0, size: SIZE }, drawScene(avatar.scene), 32);
   const link = document.createElement("a");
   link.href = canvas.toDataURL("image/png");
   link.download = "pocket-vogue-avatar.png";
@@ -67,6 +84,7 @@ function download(avatar, outfit) {
 
 export default function AvatarScreen({ avatar: saved, onChange, items, styleId }) {
   const [first] = useState(randomAvatar);
+  const [dance, setDance] = useState(0); // goes up by one for each dance
   const avatar = saved || first;
   // Opening this screen for the first time keeps the character it shows.
   useEffect(() => {
@@ -86,19 +104,21 @@ export default function AvatarScreen({ avatar: saved, onChange, items, styleId }
   return (
     <div className="avatar-screen">
       <header>
-        <h1 className="home-title">Your avatar</h1>
+        <h1 className="avatar-title">Choose your character</h1>
         <p className="avatar-intro">
           {outfit.length ? "Dressed in today’s look from your own closet." : "It wears today’s look once you have one."}{" "}
           Changes save on this device.
         </p>
       </header>
       <div className="avatar-stage">
-        <Avatar avatar={avatar} outfit={outfit} blink label="Your avatar" className="big" />
+        <button type="button" className="avatar-play" aria-label="Your character: make it dance" onClick={() => setDance((n) => n + 1)}>
+          <Avatar avatar={avatar} outfit={outfit} animate dance={dance} className="big" />
+        </button>
         <div className="avatar-actions">
-          <button type="button" className="home-btn primary" onClick={() => onChange(randomAvatar())}>
+          <button type="button" className="pixel-btn primary" onClick={() => onChange(randomAvatar())}>
             Surprise me
           </button>
-          <button type="button" className="home-btn outline" onClick={() => download(avatar, outfit)}>
+          <button type="button" className="pixel-btn" onClick={() => download(avatar, outfit)}>
             Save picture
           </button>
         </div>
@@ -115,7 +135,7 @@ export default function AvatarScreen({ avatar: saved, onChange, items, styleId }
         <Faces title="Eyes" options={EYES} field="eyes" avatar={avatar} onPick={set("eyes")} />
         <Faces title="Glasses" options={GLASSES} field="glasses" avatar={avatar} onPick={set("glasses")} />
         <Faces title="Facial hair" options={FACIAL_HAIR} field="facialHair" avatar={avatar} onPick={set("facialHair")} />
-        <Swatches title="Background" options={BACKDROPS} value={avatar.backdrop} onPick={set("backdrop")} />
+        <Scenes value={avatar.scene} onPick={set("scene")} />
       </div>
       <p className="avatar-note">
         There are no accounts yet: everyone using this app shares one wardrobe, but your avatar is only on this device.
