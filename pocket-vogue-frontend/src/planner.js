@@ -137,6 +137,7 @@ export function prepareItem(item) {
     graphic,
     synthetic,
     material: mat.replace("clothing made of ", ""),
+    styleFit: item.style_fit ?? null, // 0–1, only when a style is chosen
   };
 }
 
@@ -236,6 +237,11 @@ export function comboScore(c, day) {
     if (id === "active" && p.family === "denim") s -= 1;
     if (id === "outdoor" && p.synthetic) s += 0.6;
     if (dressy && p.graphic) s -= 1.5;
+  }
+
+  // Chosen style: nudges the pick, but never past the weather.
+  for (const [p, w] of parts) {
+    if (p.styleFit != null) s += (p.styleFit - 0.5) * 3 * w;
   }
   if (dressy && bottom?.type === "shorts") s -= 3;
   if (dressy && top?.type === "hoodie") s -= 2;
@@ -341,7 +347,7 @@ function prefilter(prepared, days) {
       kept.push(...items);
       continue;
     }
-    const rank = (p) => -Math.abs(p.formality - target) + (p.neutral ? 0.5 : 0);
+    const rank = (p) => -Math.abs(p.formality - target) + (p.neutral ? 0.5 : 0) + (p.styleFit ?? 0) * 2;
     const sorted = [...items].sort((a, b) => rank(b) - rank(a));
     const pick = new Set(sorted.slice(0, limits[cat] - 2));
     pick.add([...items].sort((a, b) => b.warmth - a.warmth)[0]);

@@ -4,7 +4,7 @@
 // local planner first picks a base piece that suits today. The result is kept
 // on the device for the day: the endpoint calls Gemini, which is slow and
 // metered, so it should not run on every visit.
-import { API_BASE } from "./api";
+import { fetchOutfit } from "./api";
 import { buildPlan, CLIMATES, comboScore, DEFAULT_ROUTINE, describeDay, prepareItem } from "./planner";
 import { fetchForecast, parseISODate } from "./weather";
 
@@ -124,45 +124,58 @@ function assemble(ids, items, fallback) {
   return picked.sort((a, b) => ORDER.indexOf(a.cat) - ORDER.indexOf(b.cat)).map((p) => p.id);
 }
 
-async function generate(items, date) {
+async function generate(items, date, styleId) {
   const day = await todayContext(date);
   const suggestion = plannerOutfit(items, day);
   const base = suggestion.top || suggestion.bottom;
 
-  const res = await fetch(`${API_BASE}/generate-outfit/${base.id}`, {
-    signal: AbortSignal.timeout(60000),
-  });
-  if (!res.ok) throw new Error("Outfit generation failed");
-  const data = await res.json();
+  const data = await fetchOutfit(base.id, styleId, AbortSignal.timeout(60000));
   const ids = Array.isArray(data?.outfit) ? data.outfit.map((p) => p?.id) : [];
 
   const look = {
     date,
     wardrobe: wardrobeKey(items),
+    style: styleId || null,
     day,
     itemIds: assemble([base.id, ...ids], items, suggestion),
   };
-  write(LOOK_KEY, look);
+  saveLook(look);
   return look;
 }
 
-/** Today's saved look, if it was made from this same wardrobe. */
-export function savedLook(items, date) {
-  const look = read(LOOK_KEY, null);
-  return look?.date === date && look.wardrobe === wardrobeKey(items) && Array.isArray(look.itemIds)
-    ? look
-    : null;
+// One look per style, so going back to a style already seen today is instant.
+const isCurrent = (look, date, wardrobe) =>
+  look?.date === date && look.wardrobe === wardrobe && Array.isArray(look.itemIds);
+
+function readLooks() {
+  const looks = read(LOOK_KEY, []);
+  return Array.isArray(looks) ? looks : [];
+}
+
+function saveLook(look) {
+  const others = readLooks().filter(
+    (l) => isCurrent(l, look.date, look.wardrobe) && l.style !== look.style,
+  );
+  write(LOOK_KEY, [look, ...others]);
+}
+
+/** Today's saved look in this style, if it was made from this same wardrobe. */
+export function savedLook(items, date, styleId) {
+  const wardrobe = wardrobeKey(items);
+  return (
+    readLooks().find((l) => isCurrent(l, date, wardrobe) && l.style === (styleId || null)) || null
+  );
 }
 
 // Shared while in flight, so remounting the screen can't start a second call.
 const inFlight = new Map();
 
-export function loadTodayLook(items, date) {
-  const saved = savedLook(items, date);
+export function loadTodayLook(items, date, styleId) {
+  const saved = savedLook(items, date, styleId);
   if (saved) return Promise.resolve(saved);
-  const key = `${date}:${wardrobeKey(items)}`;
+  const key = `${date}:${styleId || ""}:${wardrobeKey(items)}`;
   if (!inFlight.has(key)) {
-    inFlight.set(key, generate(items, date).finally(() => inFlight.delete(key)));
+    inFlight.set(key, generate(items, date, styleId).finally(() => inFlight.delete(key)));
   }
   return inFlight.get(key);
 }
@@ -185,7 +198,7 @@ export function alternatives(look, items, id) {
 
 export function replacePiece(look, oldId, newId) {
   const next = { ...look, itemIds: look.itemIds.map((x) => (same(x, oldId) ? newId : x)) };
-  write(LOOK_KEY, next);
+  saveLook(next);
   return next;
 }
 

@@ -8,7 +8,8 @@ import { useSavedOutfits } from "./outfits";
 import Home from "./Home";
 import AppNav from "./AppNav";
 import StubScreen from "./StubScreen";
-import { API_BASE } from "./api";
+import { API_BASE, fetchOutfit } from "./api";
+import { useStyles } from "./useStyles";
 import "./desktop.css";
 import { prepareItem } from "./planner";
 import { HangerIcon, UploadIcon } from "./icons";
@@ -61,6 +62,7 @@ export default function App() {
   });
   const [items, setItems] = useState([]);
   const [wardrobeStatus, setWardrobeStatus] = useState("loading"); // loading | ready | error
+  const styling = useStyles(items, wardrobeStatus === "ready");
   const [planRequest, setPlanRequest] = useState(null); // from "Plan ahead" on the home screen
   const [currentIdx, setCurrentIdx] = useState(0);
   const [animating, setAnimating] = useState(false);
@@ -122,13 +124,10 @@ export default function App() {
     if (!items.length) return;
     const item = items[currentIdx];
     setLoading(true);
-    setLoadingText("Styling your outfit…");
+    setLoadingText(styling.style ? `Styling your outfit: ${styling.style.label.toLowerCase()}…` : "Styling your outfit…");
     setOutfitAnchor(item);
     try {
-      const res = await fetch(`${API_BASE}/generate-outfit/${item.id}`);
-      if (!res.ok) throw new Error("Generation failed");
-      const data = await res.json();
-      setOutfit(data);
+      setOutfit(await fetchOutfit(item.id, styling.styleId));
       setScreen("outfit");
     } catch {
       showToast("Couldn’t style that outfit. Try again.");
@@ -291,8 +290,9 @@ export default function App() {
         {/* HOME SCREEN */}
         {screen === "home" && (
           <Home
-            items={items}
+            items={styling.styledItems}
             wardrobeStatus={wardrobeStatus}
+            styling={styling}
             onReload={() => {
               setWardrobeStatus("loading");
               fetchWardrobe();
@@ -531,12 +531,12 @@ export default function App() {
           </div>
         )}
         {screen === "week" && (
-          <WeekView items={items} onAddItems={() => setScreen("upload")} />
+          <WeekView items={styling.styledItems} onAddItems={() => setScreen("upload")} />
         )}
 
         {screen === "plan" && (
           <TripPlanner
-            items={items}
+            items={styling.styledItems}
             onAddItems={() => setScreen("upload")}
             request={planRequest}
             onRequestDone={() => setPlanRequest(null)}
