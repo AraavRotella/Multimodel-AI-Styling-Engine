@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ScreenLink } from "./AppNav";
-import { GarmentIcon, NavIcon, SparkIcon, SwapIcon } from "./icons";
+import { NavIcon, SparkIcon, SwapIcon } from "./icons";
 import { prepareItem } from "./planner";
 import { parseISODate, toISODate } from "./weather";
 import { sentence } from "./util";
+import { PiecePhoto } from "./shared";
+import StyleAdvisor from "./StyleAdvisor";
 import {
   alternatives,
   loadTodayLook,
@@ -39,21 +41,6 @@ function useToday() {
   return today;
 }
 
-/** The piece's photo, or a line icon when there isn't a usable one. */
-function PiecePhoto({ piece }) {
-  const url = piece.item.image_url;
-  const [failedUrl, setFailedUrl] = useState(null);
-  return (
-    <span className="home-photo">
-      {url && failedUrl !== url ? (
-        <img src={url} alt="" loading="lazy" onError={() => setFailedUrl(url)} />
-      ) : (
-        <GarmentIcon piece={piece} className="home-garment" />
-      )}
-    </span>
-  );
-}
-
 function Notice({ children, action, onAction, role }) {
   return (
     <div className="home-notice" role={role}>
@@ -67,8 +54,9 @@ function Notice({ children, action, onAction, role }) {
   );
 }
 
-function TodayLook({ items, wardrobeStatus, today, onReload, onGo }) {
-  const [look, setLook] = useState(() => savedLook(items, today));
+function TodayLook({ items, wardrobeStatus, styling, today, onReload, onGo }) {
+  const { styleId, style } = styling;
+  const [look, setLook] = useState(() => savedLook(items, today, styleId));
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [swapping, setSwapping] = useState(false);
@@ -80,17 +68,19 @@ function TodayLook({ items, wardrobeStatus, today, onReload, onGo }) {
 
   const missing = useMemo(() => missingForLook(items), [items]);
   const canStyle = wardrobeStatus === "ready" && missing.length === 0;
+  // A chosen style needs its scores before a starting piece can be picked.
+  const stylesPending = !!styleId && styling.status === "loading";
 
   useEffect(() => {
-    if (!canStyle) return;
+    if (!canStyle || stylesPending) return;
     let current = true;
-    loadTodayLook(items, today)
+    loadTodayLook(items, today, styleId)
       .then((l) => current && setLook(l))
       .catch(() => current && setFailed(true));
     return () => {
       current = false;
     };
-  }, [canStyle, items, today, attempt]);
+  }, [canStyle, stylesPending, items, today, styleId, attempt]);
 
   // "Wear this" and "Undo" replace each other: keep keyboard focus in place.
   useEffect(() => {
@@ -255,7 +245,7 @@ function TodayLook({ items, wardrobeStatus, today, onReload, onGo }) {
         <h2 id="home-look-title" className="home-h2">
           Today’s look
         </h2>
-        {pieces.length > 0 && <span className="home-tag">{styleTag(pieces)}</span>}
+        {pieces.length > 0 && <span className="home-tag">{style && !worn ? style.label : styleTag(pieces)}</span>}
       </div>
       {body}
       <p className={`home-message ${swapping ? "" : "home-sr"}`} aria-live="polite">
@@ -399,11 +389,11 @@ function Rack({ items, wardrobeStatus, onOpenItem, onGo }) {
   );
 }
 
-export default function Home({ items, wardrobeStatus, onReload, onGo, onOpenItem, onPlan }) {
+export default function Home({ items, wardrobeStatus, styling, onReload, onGo, onOpenItem, onPlan }) {
   const today = useToday();
   const weekday = parseISODate(today).toLocaleDateString(undefined, { weekday: "long" });
-  // Remount the look when the day or the wardrobe changes.
-  const lookKey = `${today}:${wardrobeStatus}:${items.map((i) => i.id).join()}`;
+  // Remount the look when the day, the style or the wardrobe changes.
+  const lookKey = `${today}:${styling.styleId || ""}:${wardrobeStatus}:${items.map((i) => i.id).join()}`;
   return (
     <div className="home">
       <header className="home-head">
@@ -422,12 +412,14 @@ export default function Home({ items, wardrobeStatus, onReload, onGo, onOpenItem
         key={lookKey}
         items={items}
         wardrobeStatus={wardrobeStatus}
+        styling={styling}
         today={today}
         onReload={onReload}
         onGo={onGo}
       />
       <StylistSearch />
       <PlanAhead onPlan={onPlan} />
+      {items.length > 0 && <StyleAdvisor items={items} styling={styling} />}
       <Rack items={items} wardrobeStatus={wardrobeStatus} onOpenItem={onOpenItem} onGo={onGo} />
     </div>
   );

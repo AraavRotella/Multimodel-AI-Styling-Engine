@@ -10,7 +10,9 @@ import numpy as np
 from google import genai
 import json
 from pillow_heif import register_heif_opener
-from typing import List
+from typing import List, Optional
+
+from styles import STYLES, recommend, style_candidates, style_profile
 
 
 register_heif_opener()
@@ -296,11 +298,46 @@ def receive_image(files: List[UploadFile] = File(...)):
     return {"uploaded": results}
 
 # ==========================================
+# STYLES & COLOUR RECOMMENDATIONS
+# ==========================================
+
+# Everything styles.py needs; leaves out the bulky embeddings.
+TAG_COLUMNS = "id,clothing_type,color,material,has_graphic"
+
+
+def check_style(style):
+    if style is not None and style not in STYLES:
+        raise HTTPException(status_code=404, detail=f"Unknown style: {style}")
+
+
+def fetch_tags():
+    try:
+        return supabase_client.table("Items").select(TAG_COLUMNS).execute().data
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to fetch wardrobe: {e}")
+
+
+@app.get("/styles/")
+def get_styles():
+    """Every style, with how well the wardrobe and each piece suit it."""
+    return {"styles": style_profile(fetch_tags())}
+
+
+@app.get("/recommendations/")
+def get_recommendations(style: Optional[str] = None):
+    """The colours this wardrobe is missing, optionally for one style."""
+    check_style(style)
+    return {"style": style, "recommendations": recommend(fetch_tags(), style)}
+
+
+# ==========================================
 # OUTFIT GENERATION ENDPOINT
 # ==========================================
 
 @app.get("/generate-outfit/{item_id}")
-def generate_outfit(item_id: int):
+def generate_outfit(item_id: int, style: Optional[str] = None):
+    """`style` is an id from /styles/; without it, no particular style is aimed for."""
+    check_style(style)
 
     # Step 1: fetch embedding
     result = supabase_client.table("Items").select("*").eq("id", item_id).execute()
@@ -330,6 +367,18 @@ def generate_outfit(item_id: int):
     scored_items.sort(key=lambda x: x[0], reverse=True)
     matched_items = [item for _, item in scored_items[:5]]
 
+    style_rules = ""
+    if style:
+        # Similar-looking pieces are no guide to a style, so offer the ones
+        # that suit it best from every other category instead.
+        wardrobe = [result.data[0]] + [item for _, item in scored_items]
+        matched_items = style_candidates(wardrobe, style, item_id) or matched_items
+        style_rules = f"""
+        Dress the user in the "{STYLES[style]['label']}" style: {STYLES[style]['guide']}.
+        If the candidates can't fully achieve it, get as close as you can and
+        say in overall_description which one piece would complete the look.
+        """
+
     # Step 3: build prompt
     query_item = format_item(result.data[0])
     candidates = "\n".join(
@@ -348,6 +397,7 @@ def generate_outfit(item_id: int):
 
         Select items that work together as a complete outfit with the base item.
         Not every candidate needs to be included.
+        {style_rules}
 
         Return your response in this exact JSON format:
         {{

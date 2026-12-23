@@ -1,4 +1,5 @@
-import { HangerIcon, StarIcon } from "./icons";
+import { useState } from "react";
+import { GarmentIcon, HangerIcon, StarIcon } from "./icons";
 import "./outfits.css";
 import { findOutfit, removeOutfit, saveOutfit, useSavedOutfits } from "./outfits";
 
@@ -11,6 +12,21 @@ export function Thumb({ piece, size = "md" }) {
         <HangerIcon className="icon thumb-icon" />
       )}
     </div>
+  );
+}
+
+/** The piece's photo, or a line icon when there isn't a usable one. */
+export function PiecePhoto({ piece }) {
+  const url = piece.item.image_url;
+  const [failedUrl, setFailedUrl] = useState(null);
+  return (
+    <span className="home-photo">
+      {url && failedUrl !== url ? (
+        <img src={url} alt="" loading="lazy" onError={() => setFailedUrl(url)} />
+      ) : (
+        <GarmentIcon piece={piece} className="home-garment" />
+      )}
+    </span>
   );
 }
 
