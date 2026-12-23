@@ -2,8 +2,10 @@
 // from the wardrobe. drawAvatar() works out the pixels, paint() puts
 // them on a canvas.
 
+import { HAIR_SPRITES, HAIR_X } from "./hairSprites";
+
 export const SIZE = 32;
-const MID = SIZE / 2; // the character is symmetric around this line
+const MID = SIZE / 2; // the body is symmetric around this line
 
 // ---- What can be chosen ---------------------------------------------------
 
@@ -36,7 +38,7 @@ export const HAIR = [
   { id: "buzz", label: "Buzz cut" },
   { id: "short", label: "Short" },
   { id: "part", label: "Side part" },
-  { id: "spiky", label: "Spiky" },
+  { id: "spiky", label: "Messy" },
   { id: "curls", label: "Curls" },
   { id: "afro", label: "Afro" },
   { id: "bob", label: "Bob" },
@@ -118,11 +120,12 @@ const OUTLINE = "#1a1622";
 
 /** Mix a colour towards black (amount < 0) or white (amount > 0). */
 function tint(hex, amount) {
-  const target = amount < 0 ? 0 : 255;
+  // Shadows lean towards purple rather than black, so skin doesn't turn grey.
+  const target = amount < 0 ? [48, 12, 44] : [255, 255, 255];
   const k = Math.abs(amount);
   const n = parseInt(hex.slice(1), 16);
-  const mix = (v) => Math.round(v + (target - v) * k);
-  return `#${[n >> 16, (n >> 8) & 255, n & 255].map((v) => mix(v).toString(16).padStart(2, "0")).join("")}`;
+  const mix = (v, i) => Math.round(v + (target[i] - v) * k);
+  return `#${[n >> 16, (n >> 8) & 255, n & 255].map((v, i) => mix(v, i).toString(16).padStart(2, "0")).join("")}`;
 }
 
 const at = (x, y) => y * SIZE + x;
@@ -199,7 +202,8 @@ export const DANCE = [STEP_LEFT, DIP, STEP_RIGHT, DIP, STEP_LEFT, DIP, STEP_RIGH
 
 // ---- Body -----------------------------------------------------------------
 
-const HEAD = rows(4, [5, 6, 7, 7, 7, 7, 7, 7, 7, 6, 5]);
+// Turned slightly to the right, with a tapered jaw.
+const HEAD = [...rows(3, [4, 6, 7, 7, 7, 7, 7, 7]), ...box(MID - 6, 11, 13, 1), ...box(MID - 5, 12, 11, 1), ...box(MID - 4, 13, 9, 1), ...box(MID - 2, 14, 6, 1)];
 const TORSO = rows(15, [4, 5, 5, 5, 5, 5, 5]);
 const arm = (length) => box(MID - 7, 16, 2, length);
 const leg = (length) => box(MID - 5, 21, 4, length);
@@ -284,63 +288,38 @@ function drawFeet(p, piece, color, legs) {
 
 // ---- Head -----------------------------------------------------------------
 
-/** Hair behind the head and shoulders. */
-function drawBackHair(p, id, color) {
-  const dark = tint(color, -0.2);
-  if (id === "afro") p.part(rows(1, [5, 7, 9, 10, 10, 10, 10, 10, 10, 9, 8]), color);
-  if (id === "curls") p.part(rows(2, [4, 7, 8, 9, 9, 9, 9, 9, 8]), color);
-  if (id === "long") p.part(rows(4, [6, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 7]), dark);
-  if (id === "bob") p.part(rows(4, [6, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8]), dark);
-  if (id === "ponytail") p.part([...box(MID + 6, 5, 4, 2), ...box(MID + 7, 7, 4, 7), ...box(MID + 8, 14, 2, 2)], color);
-  if (id === "scarf") p.part(rows(3, [6, 7, 8, 8, 8, 8, 8, 8, 8, 8, 8, 7, 6]), color);
+/** Pixels of a hair picture, by tone. */
+function hairPixels(id) {
+  const sprite = HAIR_SPRITES[id];
+  const tones = { "#": [], "+": [], "-": [] };
+  sprite?.art.forEach((line, row) => {
+    [...line].forEach((mark, col) => tones[mark]?.push([HAIR_X + col, sprite.from + row]));
+  });
+  return tones;
 }
 
-/** Hair over the forehead. */
-function drawFrontHair(p, id, color) {
-  const dark = tint(color, -0.3);
-  const cap = rows(3, [5, 7, 7, 8]); // rows 3–6
-  const side = (length) => both(box(MID - 8, 6, 1, length));
-  if (id === "buzz") p.dot([...rows(4, [5, 6, 7]), ...both([[MID - 7, 7]])], color);
-  if (id === "short") {
-    p.part([...cap, ...side(3)], color);
-    p.dot([[MID - 6, 7], [MID - 3, 7], [MID - 2, 7], [MID + 1, 7], [MID + 4, 7], [MID + 5, 7]], color);
+/** Hair behind the head and shoulders. */
+function drawBackHair(p, id, color) {
+  if (id === "long") p.part(rows(9, [8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 7]), tint(color, -0.3));
+  if (id === "bob") p.part(rows(8, [8, 8, 8, 8, 8, 7]), tint(color, -0.3));
+  if (id === "ponytail") {
+    p.part([...box(5, 5, 4, 2), ...box(3, 6, 4, 7), ...box(4, 13, 3, 3), ...box(5, 16, 1, 1)], color);
+    p.dot([[4, 8], [4, 9], [5, 11], [5, 12]], tint(color, 0.22));
   }
-  if (id === "part") {
-    p.part([...cap, ...side(3), ...box(MID - 7, 7, 8, 1), ...box(MID - 7, 8, 4, 1)], color);
-    p.dot([[MID + 3, 4], [MID + 3, 5], [MID + 3, 6]], dark);
-  }
-  if (id === "spiky") {
-    const spikes = [-6, -2, 2, 5].flatMap((x) => [...box(MID + x, 2, 2, 1), [MID + x + 1, 1]]);
-    p.part([...cap, ...side(2), ...spikes], color);
-    p.dot([[MID - 5, 7], [MID - 1, 7], [MID, 7], [MID + 4, 7]], color);
-  }
-  if (id === "curls" || id === "afro") {
-    p.part([...rows(3, [5, 7, 7]), ...side(id === "afro" ? 4 : 2)], color);
-    for (let x = MID - 7; x < MID + 7; x += 3) p.part(box(x, 6, 2, 2), color);
-  }
-  if (id === "bob") p.part([...cap, ...side(9), ...rows(7, [7])], color);
-  if (id === "long") {
-    p.part([...cap, ...side(11), ...both([...box(MID - 7, 7, 5, 1), ...box(MID - 7, 8, 2, 2)])], color);
-    p.dot([[MID, 3], [MID, 4], [MID, 5]], dark);
-  }
-  if (id === "ponytail" || id === "bun") {
-    if (id === "bun") p.part(rows(1, [2, 3]), color);
-    p.part([...cap, ...side(2)], color);
-    p.dot(both([[MID - 4, 5], [MID - 2, 4]]), dark);
-  }
-  if (id === "braids") {
-    p.part([...cap, ...side(3)], color);
-    p.dot([[MID, 3], [MID, 4], [MID, 5], [MID, 6]], dark);
-    for (let y = 8; y < 19; y += 2) {
-      p.dot(both(box(MID - 9, y, 2, 1)), color);
-      p.dot(both(box(MID - 9, y + 1, 2, 1)), dark);
-    }
-    p.dot(both(box(MID - 9, 19, 2, 1)), "#f9e2af");
-  }
-  if (id === "scarf") {
-    p.part([...rows(3, [6, 7, 8, 7]), ...both(box(MID - 8, 6, 2, 8)), ...rows(14, [7, 5])], color);
-    p.dot(box(MID - 3, 15, 5, 1), dark);
-  }
+  if (id === "bun") p.part([...box(6, 1, 4, 1), ...box(5, 2, 6, 3), ...box(6, 5, 4, 1)], color);
+}
+
+function drawFrontHair(p, tones, color) {
+  p.dot(tones["#"], color);
+  p.dot(tones["+"], tint(color, 0.24));
+  p.dot(tones["-"], tint(color, -0.34));
+}
+
+/** The shadow hair casts on the skin right below it. */
+function drawHairShadow(p, tones, skin) {
+  const hair = new Set(Object.values(tones).flat().map(([x, y]) => at(x, y)));
+  const under = HEAD.filter(([x, y]) => !hair.has(at(x, y)) && (hair.has(at(x, y - 1)) || hair.has(at(x - 1, y))));
+  p.dot(under, tint(skin, -0.2));
 }
 
 /** A blush that works on every skin tone. */
@@ -350,42 +329,54 @@ function blush(hex) {
   return `#${mix(n >> 16, 226)}${mix((n >> 8) & 255, 84)}${mix(n & 255, 96)}`;
 }
 
+// The nearer eye starts at x = 14, the further one at x = 19.
+const EYE_X = [14, 19];
+const eyes = (pixels) => EYE_X.flatMap((ex) => pixels.map(([x, y]) => [ex + x, y]));
+
 function drawFace(p, avatar, skin, hair, blink) {
   const dark = "#1a1220";
+  const shade = tint(skin, -0.22);
+  p.dot([[10, 10], [10, 11]], shade); // ear
+  p.dot([[18, 12]], shade); // nose
+  p.dot(eyes([[0, 8], [1, 8]]), tint(hair, -0.4)); // brows
   if (blink) {
-    p.dot(both(box(MID - 5, 10, 3, 1)), dark);
+    p.dot(eyes([[0, 11], [1, 11]]), dark);
   } else if (avatar.eyes === "happy") {
-    p.dot(both([[MID - 5, 10], [MID - 4, 9], [MID - 3, 10]]), dark);
+    p.dot(eyes([[-1, 11], [0, 10], [1, 10], [2, 11]]), dark);
   } else if (avatar.eyes === "sleepy") {
-    p.dot(both([...box(MID - 5, 9, 3, 1), ...box(MID - 4, 10, 2, 1)]), dark);
+    p.dot(eyes([[-1, 10], [0, 10], [1, 10], [1, 11]]), dark);
+    p.dot(eyes([[0, 11]]), "#f6f1ea");
   } else {
-    p.dot(both(box(MID - 5, 9, 1, 3)), "#f6f1ea");
-    p.dot(both(box(MID - 4, 9, 2, 3)), dark);
-    p.dot([[MID - 4, 9], [MID + 2, 9]], "#ffffff");
-    if (avatar.eyes === "lashes") p.dot(both([[MID - 5, 8], [MID - 4, 8], [MID - 6, 9]]), dark);
+    p.dot(eyes(box(0, 9, 2, 3)), dark);
+    p.dot(eyes([[0, 10], [0, 11]]), "#ffffff");
+    p.dot(eyes([[1, 11]]), "#5468b8");
+    if (avatar.eyes === "lashes") p.dot([[13, 9], [12, 8], [21, 9], [22, 8]], dark);
   }
-  p.dot(both([[MID - 6, 12], [MID - 5, 12]]), blush(skin));
+  p.dot([[13, 12], [14, 12], [20, 12]], blush(skin));
 
   const kind = avatar.facialHair;
-  if (kind === "stubble") p.dot(rows(12, [6, 6, 5]).filter(([x, y]) => (x + y) % 2 === 0), tint(skin, -0.34));
-  if (kind === "beard") p.part([...both(box(MID - 7, 10, 1, 3)), ...rows(12, [7, 6, 5])], hair);
-  if (kind === "mustache") p.dot(rows(12, [3]), hair);
-  p.dot(rows(13, [1]), tint(skin, -0.55));
+  if (kind === "stubble") {
+    p.dot([[12, 12], [15, 12], [21, 12], [13, 13], [15, 13], [20, 13], [16, 14], [18, 14]], tint(skin, -0.34));
+  }
+  if (kind === "beard") {
+    p.part([...box(10, 11, 2, 1), ...box(11, 12, 11, 1), ...box(12, 13, 9, 1), ...box(14, 14, 6, 1)], hair);
+  }
+  if (kind === "mustache") p.dot(box(15, 12, 5, 1), hair);
+  p.dot(box(17, 13, 2, 1), tint(skin, -0.55));
 }
 
 function drawGlasses(p, kind) {
   if (kind === "none") return;
-  const color = kind === "round" ? "#b8862f" : "#1a1220";
-  const lens = box(MID - 6, 8, 5, 5);
-  const rim = ([x, y]) => x === MID - 6 || x === MID - 2 || y === 8 || y === 12;
-  const corner = ([x, y]) => (x === MID - 6 || x === MID - 2) && (y === 8 || y === 12);
+  const color = { round: "#d9a441", square: "#b23a4c", sun: "#1a1220" }[kind];
   if (kind === "sun") {
-    p.dot(both(box(MID - 6, 9, 5, 3)), color);
-    p.dot([[MID - 5, 9], [MID - 4, 10], [MID + 2, 9], [MID + 3, 10]], "#7d6fa3");
+    p.dot(eyes(box(-1, 9, 4, 3)), color);
+    p.dot(eyes([[0, 9], [1, 10]]), "#7d6fa3");
   } else {
-    p.dot(both(lens.filter((q) => rim(q) && !(kind === "round" && corner(q)))), color);
+    const rim = box(-1, 8, 4, 5).filter(([x, y]) => x === -1 || x === 2 || y === 8 || y === 12);
+    const corner = ([x, y]) => (x === -1 || x === 2) && (y === 8 || y === 12);
+    p.dot(eyes(rim.filter((q) => !(kind === "round" && corner(q)))), color);
   }
-  p.dot([...rows(9, [1]), ...both([[MID - 7, 9]])], color);
+  p.dot([[17, 9], [12, 9], [11, 9]], color);
 }
 
 // ---- The whole character --------------------------------------------------
@@ -417,10 +408,11 @@ export function drawAvatar(avatar, outfit = [], { blink = false, pose = STAND } 
   p.drop = pose.drop;
   for (const top of tops.length ? tops : [DEFAULT_OUTFIT[0]]) drawTop(p, top, cloth(top), skin, pose.arms);
   if (outer) drawOuter(p, cloth(outer), skin, pose.arms);
-  if (avatar.hair !== "scarf") p.part(both(box(MID - 8, 9, 1, 3)), skin); // ears
+  const tones = hairPixels(avatar.hair);
   p.part(HEAD, skin);
+  drawHairShadow(p, tones, skin);
   drawFace(p, avatar, skin, hair, blink);
-  drawFrontHair(p, avatar.hair, hair);
+  drawFrontHair(p, tones, hair);
   drawGlasses(p, avatar.glasses);
   p.outline();
   p.drop = 0;
