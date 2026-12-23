@@ -33,21 +33,79 @@ export const HAIR_COLORS = [
   { id: "teal", label: "Teal", hex: "#4db3a8" },
 ];
 
-export const HAIR = [
-  { id: "none", label: "No hair" },
-  { id: "buzz", label: "Buzz cut" },
-  { id: "short", label: "Short" },
-  { id: "part", label: "Side part" },
-  { id: "spiky", label: "Messy" },
-  { id: "curls", label: "Curls" },
-  { id: "afro", label: "Afro" },
-  { id: "bob", label: "Bob" },
-  { id: "long", label: "Long" },
-  { id: "ponytail", label: "Ponytail" },
-  { id: "bun", label: "Top bun" },
-  { id: "braids", label: "Braids" },
-  { id: "scarf", label: "Headscarf" },
+// Changes the build only: every hairstyle and feature goes with every one.
+export const GENDERS = [
+  { id: "woman", label: "Woman" },
+  { id: "man", label: "Man" },
+  { id: "nonbinary", label: "Non-binary" },
 ];
+
+export const HAIR_GROUPS = [
+  {
+    id: "short",
+    label: "Short",
+    styles: [
+      { id: "none", label: "No hair" },
+      { id: "buzz", label: "Buzz cut" },
+      { id: "short", label: "Short" },
+      { id: "part", label: "Side part" },
+      { id: "spiky", label: "Messy" },
+      { id: "quiff", label: "Quiff" },
+      { id: "slick", label: "Slicked back" },
+      { id: "pixie", label: "Pixie" },
+      { id: "hightop", label: "High top" },
+      { id: "cornrows", label: "Cornrows" },
+      { id: "mohawk", label: "Mohawk" },
+    ],
+  },
+  {
+    id: "medium",
+    label: "Medium",
+    styles: [
+      { id: "curls", label: "Curls" },
+      { id: "afro", label: "Afro" },
+      { id: "bob", label: "Bob" },
+      { id: "curtains", label: "Curtains" },
+      { id: "flow", label: "Curtain flow" },
+      { id: "locs", label: "Locs" },
+      { id: "mullet", label: "Mullet" },
+    ],
+  },
+  {
+    id: "long",
+    label: "Long",
+    styles: [
+      { id: "long", label: "Long" },
+      { id: "bangs", label: "Long with bangs" },
+      { id: "waves", label: "Waves" },
+      { id: "longcurls", label: "Long curls" },
+      { id: "braids", label: "Braids" },
+    ],
+  },
+  {
+    id: "tied",
+    label: "Tied up",
+    styles: [
+      { id: "ponytail", label: "Ponytail" },
+      { id: "bun", label: "Top bun" },
+      { id: "halfup", label: "Half up" },
+      { id: "pigtails", label: "Pigtails" },
+      { id: "spacebuns", label: "Space buns" },
+      { id: "puffs", label: "Puffs" },
+    ],
+  },
+  {
+    id: "covered",
+    label: "Covered",
+    styles: [
+      { id: "scarf", label: "Headscarf" },
+      { id: "turban", label: "Turban" },
+      { id: "durag", label: "Durag" },
+    ],
+  },
+];
+
+export const hairGroup = (hair) => HAIR_GROUPS.find((g) => g.styles.some((o) => o.id === hair)) || HAIR_GROUPS[0];
 
 export const EYES = [
   { id: "round", label: "Round" },
@@ -82,14 +140,17 @@ export const SCENES = [
 
 const any = (list) => list[Math.floor(Math.random() * list.length)].id;
 
-export function randomAvatar() {
+/** A random character. Pass a gender to keep it. */
+export function randomAvatar(gender = any(GENDERS)) {
+  const beardChance = { woman: 0, man: 0.45 }[gender] ?? 0.2;
   return {
+    gender,
     skin: any(SKINS),
-    hair: any(HAIR.slice(1)),
+    hair: any(HAIR_GROUPS.flatMap((g) => g.styles).filter((o) => o.id !== "none")),
     hairColor: any(HAIR_COLORS),
     eyes: any(EYES),
     glasses: Math.random() < 0.35 ? any(GLASSES) : "none",
-    facialHair: Math.random() < 0.2 ? any(FACIAL_HAIR) : "none",
+    facialHair: Math.random() < beardChance ? any(FACIAL_HAIR) : "none",
     scene: any(SCENES),
   };
 }
@@ -203,10 +264,20 @@ export const DANCE = [STEP_LEFT, DIP, STEP_RIGHT, DIP, STEP_LEFT, DIP, STEP_RIGH
 // ---- Body -----------------------------------------------------------------
 
 // Turned slightly to the right, with a tapered jaw.
-const HEAD = [...rows(3, [4, 6, 7, 7, 7, 7, 7, 7]), ...box(MID - 6, 11, 13, 1), ...box(MID - 5, 12, 11, 1), ...box(MID - 4, 13, 9, 1), ...box(MID - 2, 14, 6, 1)];
-const TORSO = rows(15, [4, 5, 5, 5, 5, 5, 5]);
-const arm = (length) => box(MID - 7, 16, 2, length);
-const leg = (length) => box(MID - 5, 21, 4, length);
+const SKULL = rows(3, [4, 6, 7, 7, 7, 7, 7, 7]);
+const HEAD = [...SKULL, ...box(10, 11, 13, 1), ...box(11, 12, 11, 1), ...box(12, 13, 9, 1), ...box(14, 14, 6, 1)];
+const SQUARE_HEAD = [...SKULL, ...box(10, 11, 13, 1), ...box(10, 12, 13, 1), ...box(11, 13, 11, 1), ...box(13, 14, 8, 1)];
+
+// torso and skirt: half widths from row 15 and row 20. arm and leg: how far
+// left of the middle they start.
+const REGULAR = { head: HEAD, torso: [4, 5, 5, 5, 5, 5, 5], arm: 7, leg: 5, legWidth: 4, skirt: [5, 6, 6, 7, 7, 8] };
+const BUILDS = {
+  woman: { head: HEAD, torso: [3, 4, 4, 4, 4, 4, 4], arm: 6, leg: 4, legWidth: 3, skirt: [4, 5, 6, 6, 7, 7] },
+  man: { ...REGULAR, head: SQUARE_HEAD, torso: [5, 6, 6, 6, 6, 5, 5], arm: 8 },
+};
+
+const armOf = (build, length) => box(MID - build.arm, 16, 2, length);
+const legOf = (build, y, length) => box(MID - build.leg, y, build.legWidth, length);
 
 /** Draw a left-hand part on both sides, each with its own lift. */
 function pair(p, pixels, color, lifts) {
@@ -215,43 +286,45 @@ function pair(p, pixels, color, lifts) {
 }
 
 /** Raised arms point up from the shoulder instead of hanging down. */
-function drawArms(p, length, color, hand, arms) {
+function drawArms(p, build, length, color, hand, arms) {
+  const up = MID - build.arm - 3;
   arms.forEach((raised, i) => {
     const place = (pixels) => (i ? mirror(pixels) : pixels);
     if (raised < 4) {
-      p.part(place(lift(arm(7), raised ? 1 : 0)), hand);
-      p.part(place(lift(arm(length), raised ? 1 : 0)), color);
+      p.part(place(lift(armOf(build, 7), raised ? 1 : 0)), hand);
+      p.part(place(lift(armOf(build, length), raised ? 1 : 0)), color);
     } else {
-      p.part(place(box(MID - 10, 11, 2, 6)), hand);
-      p.part(place([...box(MID - 10, 17 - Math.min(length, 5), 2, Math.min(length, 5)), ...box(MID - 8, 16, 3, 2)]), color);
+      p.part(place(box(up, 11, 2, 6)), hand);
+      p.part(place([...box(up, 17 - Math.min(length, 5), 2, Math.min(length, 5)), ...box(up + 2, 16, 3, 2)]), color);
     }
   });
 }
 
 // ---- Clothes --------------------------------------------------------------
 
-function drawBottom(p, piece, color, legs) {
+function drawBottom(p, build, piece, color, legs) {
   if (piece.type.startsWith("skirt")) {
-    p.part(rows(20, [5, 6, 6, 7, 7, 8]), color);
+    p.part(rows(20, build.skirt), color);
     p.dot(both(box(MID - 3, 22, 1, 4)), tint(color, -0.3));
     return;
   }
   const length = piece.type === "shorts" ? 3 : 7;
-  pair(p, leg(length), color, legs);
-  p.dot(rows(21, [5]), tint(color, -0.3)); // waistband
+  pair(p, legOf(build, 21, length), color, legs);
+  p.dot(rows(21, [build.leg]), tint(color, -0.3)); // waistband
   if (piece.type === "jeans" || piece.family === "denim") {
-    p.dot(lift(box(MID - 5, 27, 4, 1), legs[0]), tint(color, 0.4)); // turn-ups
-    p.dot(lift(box(MID + 1, 27, 4, 1), legs[1]), tint(color, 0.4));
+    const turnUp = legOf(build, 27, 1);
+    p.dot(lift(turnUp, legs[0]), tint(color, 0.4));
+    p.dot(lift(mirror(turnUp), legs[1]), tint(color, 0.4));
   }
 }
 
-function drawTop(p, piece, color, skin, arms) {
+function drawTop(p, build, piece, color, skin, arms) {
   const dark = tint(color, -0.3);
   const light = tint(color, 0.4);
   if (piece.type === "hoodie") p.part(rows(13, [6, 6, 6]), dark);
-  p.part(TORSO, color);
-  drawArms(p, piece.type === "t-shirt" ? 3 : 6, color, skin, arms);
-  if (piece.family === "multi") p.dot([...rows(17, [5]), ...rows(19, [5])], light);
+  p.part(rows(15, build.torso), color);
+  drawArms(p, build, piece.type === "t-shirt" ? 3 : 6, color, skin, arms);
+  if (piece.family === "multi") p.dot([...rows(17, [build.torso[2]]), ...rows(19, [build.torso[4]])], light);
 
   if (piece.type === "button-up shirt") {
     p.dot(box(MID, 16, 1, 5), dark);
@@ -268,21 +341,23 @@ function drawTop(p, piece, color, skin, arms) {
   if (piece.graphic) p.dot(rows(17, [2, 1]), tint(color, 0.7) === "#ffffff" ? dark : light);
 }
 
-function drawOuter(p, color, skin, arms) {
-  const front = box(MID - 6, 15, 4, 7).filter(([x, y]) => !(x === MID - 6 && y === 15));
+function drawOuter(p, build, color, skin, arms) {
+  const edge = MID - build.arm + 1;
+  const front = box(edge, 15, build.arm - 3, 7).filter(([x, y]) => !(x === edge && y === 15));
   p.part(front, color);
   p.part(mirror(front), color);
-  drawArms(p, 6, color, skin, arms);
+  drawArms(p, build, 6, color, skin, arms);
   p.dot(both([[MID - 3, 15], [MID - 3, 16]]), tint(color, 0.4));
 }
 
-function drawFeet(p, piece, color, legs) {
-  const shoe = box(MID - 6, 28, 5, 2);
+function drawFeet(p, build, piece, color, legs) {
+  const shoe = box(MID - build.leg - 1, 28, build.legWidth + 1, 2);
+  const bottom = shoe.filter(([, y]) => y === 29);
   pair(p, shoe, color, legs);
   if (piece) {
     const sole = piece.family === "white" ? "#a9adba" : "#efeade";
-    p.dot(lift(box(MID - 6, 29, 5, 1), legs[0]), sole);
-    p.dot(lift(box(MID + 1, 29, 5, 1), legs[1]), sole);
+    p.dot(lift(bottom, legs[0]), sole);
+    p.dot(lift(mirror(bottom), legs[1]), sole);
   }
 }
 
@@ -300,13 +375,33 @@ function hairPixels(id) {
 
 /** Hair behind the head and shoulders. */
 function drawBackHair(p, id, color) {
-  if (id === "long") p.part(rows(9, [8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 7]), tint(color, -0.3));
-  if (id === "bob") p.part(rows(8, [8, 8, 8, 8, 8, 7]), tint(color, -0.3));
+  const dark = tint(color, -0.3);
+  const light = tint(color, 0.22);
+  if (["long", "halfup", "bangs", "waves"].includes(id)) p.part(rows(9, [8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 7]), dark);
+  if (id === "longcurls") p.part(rows(9, [8, 9, 8, 8, 9, 8, 8, 8]), dark);
+  if (id === "bob") p.part(rows(8, [8, 8, 8, 8, 8, 7]), dark);
+  if (id === "flow") p.part(rows(9, [8, 8, 8, 8, 7]), dark);
+  if (id === "locs") p.part(rows(8, [8, 8, 8, 8, 8]), dark);
+  if (id === "mullet") p.part([...box(6, 9, 6, 9), ...box(7, 18, 3, 1), ...box(21, 11, 3, 5)], dark);
   if (id === "ponytail") {
     p.part([...box(5, 5, 4, 2), ...box(3, 6, 4, 7), ...box(4, 13, 3, 3), ...box(5, 16, 1, 1)], color);
-    p.dot([[4, 8], [4, 9], [5, 11], [5, 12]], tint(color, 0.22));
+    p.dot([[4, 8], [4, 9], [5, 11], [5, 12]], light);
   }
   if (id === "bun") p.part([...box(6, 1, 4, 1), ...box(5, 2, 6, 3), ...box(6, 5, 4, 1)], color);
+  if (id === "halfup") p.part([...box(5, 1, 4, 1), ...box(4, 2, 6, 3), ...box(5, 5, 4, 1)], color);
+  if (id === "pigtails") {
+    p.part(both([...box(5, 7, 4, 1), ...box(3, 8, 4, 7), ...box(4, 15, 3, 2), ...box(4, 17, 2, 1)]), color);
+    p.dot(both([[4, 10], [4, 11], [5, 13]]), light);
+  }
+  if (id === "spacebuns") {
+    p.part(both([...box(7, 1, 4, 1), ...box(6, 2, 6, 3), ...box(7, 5, 4, 1)]), color);
+    p.dot(both([[8, 2], [7, 3]]), light);
+  }
+  if (id === "puffs") {
+    p.part(both([...box(5, 1, 4, 1), ...box(3, 2, 7, 1), ...box(2, 3, 8, 4), ...box(3, 7, 6, 1), ...box(4, 8, 4, 1)]), color);
+    p.dot(both([[5, 2], [3, 4], [7, 3], [5, 5]]), light);
+    p.dot(both([[4, 3], [6, 4], [3, 6], [6, 6]]), dark);
+  }
 }
 
 function drawFrontHair(p, tones, color) {
@@ -316,9 +411,9 @@ function drawFrontHair(p, tones, color) {
 }
 
 /** The shadow hair casts on the skin right below it. */
-function drawHairShadow(p, tones, skin) {
+function drawHairShadow(p, head, tones, skin) {
   const hair = new Set(Object.values(tones).flat().map(([x, y]) => at(x, y)));
-  const under = HEAD.filter(([x, y]) => !hair.has(at(x, y)) && (hair.has(at(x, y - 1)) || hair.has(at(x - 1, y))));
+  const under = head.filter(([x, y]) => !hair.has(at(x, y)) && (hair.has(at(x, y - 1)) || hair.has(at(x - 1, y))));
   p.dot(under, tint(skin, -0.2));
 }
 
@@ -382,12 +477,13 @@ function drawGlasses(p, kind) {
 // ---- The whole character --------------------------------------------------
 
 /**
- * @param avatar  { skin, hair, hairColor, eyes, glasses, facialHair, scene }
+ * @param avatar  { gender, skin, hair, hairColor, eyes, glasses, facialHair, scene }
  * @param outfit  prepared pieces (see prepareItem in planner.js); may be empty
  * @returns SIZE × SIZE colours, row by row; null where the scene shows
  */
 export function drawAvatar(avatar, outfit = [], { blink = false, pose = STAND } = {}) {
   const p = painter();
+  const build = BUILDS[avatar.gender] || REGULAR;
   const skin = hexOf(SKINS, avatar.skin);
   const hair = hexOf(HAIR_COLORS, avatar.hairColor);
   const cloth = (piece) => CLOTH[piece.family] || CLOTH.other;
@@ -402,15 +498,15 @@ export function drawAvatar(avatar, outfit = [], { blink = false, pose = STAND } 
   p.drop = pose.drop;
   drawBackHair(p, avatar.hair, hair);
   p.drop = 0; // legs stay planted while the rest bounces
-  pair(p, leg(7), skin, pose.legs);
-  drawFeet(p, shoes, shoes ? cloth(shoes) : "#e4e1da", pose.legs); // socks when there are no shoes
-  drawBottom(p, bottom, cloth(bottom), pose.legs);
+  pair(p, legOf(build, 21, 7), skin, pose.legs);
+  drawFeet(p, build, shoes, shoes ? cloth(shoes) : "#e4e1da", pose.legs); // socks when there are no shoes
+  drawBottom(p, build, bottom, cloth(bottom), pose.legs);
   p.drop = pose.drop;
-  for (const top of tops.length ? tops : [DEFAULT_OUTFIT[0]]) drawTop(p, top, cloth(top), skin, pose.arms);
-  if (outer) drawOuter(p, cloth(outer), skin, pose.arms);
+  for (const top of tops.length ? tops : [DEFAULT_OUTFIT[0]]) drawTop(p, build, top, cloth(top), skin, pose.arms);
+  if (outer) drawOuter(p, build, cloth(outer), skin, pose.arms);
   const tones = hairPixels(avatar.hair);
-  p.part(HEAD, skin);
-  drawHairShadow(p, tones, skin);
+  p.part(build.head, skin);
+  drawHairShadow(p, build.head, tones, skin);
   drawFace(p, avatar, skin, hair, blink);
   drawFrontHair(p, tones, hair);
   drawGlasses(p, avatar.glasses);

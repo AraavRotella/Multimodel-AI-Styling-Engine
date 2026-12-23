@@ -91,7 +91,18 @@
   box-shadow: 0 -4px 0 var(--ctp-mauve), 0 4px 0 var(--ctp-mauve), -4px 0 0 var(--ctp-mauve), 4px 0 0 var(--ctp-mauve);
 }
 .avatar-faces .avatar { width: 66px; height: 66px; }
-.avatar-faces .avatar.scene { width: 64px; height: 64px; }
+.avatar-faces .avatar.scene, .avatar-faces .avatar.whole { width: 64px; height: 64px; }
+.avatar-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.avatar-tabs button {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: var(--ctp-surface0);
+  color: var(--ctp-subtext1);
+  font: 500 16px var(--font-pixel);
+  cursor: pointer;
+}
+.avatar-tabs button[aria-pressed="true"] { background: var(--ctp-mauve); color: var(--ctp-crust); }
 .avatar-note { font-size: 13px; line-height: 1.5; color: var(--ctp-subtext0); }
 
 @media (hover: hover) {
