@@ -6,6 +6,7 @@ import { parseISODate, toISODate } from "./weather";
 import { sentence } from "./util";
 import { PiecePhoto } from "./shared";
 import StyleAdvisor from "./StyleAdvisor";
+import Avatar from "./Avatar";
 import {
   alternatives,
   loadTodayLook,
@@ -54,7 +55,7 @@ function Notice({ children, action, onAction, role }) {
   );
 }
 
-function TodayLook({ items, wardrobeStatus, styling, today, onReload, onGo }) {
+function TodayLook({ items, wardrobeStatus, styling, avatar, today, onReload, onGo }) {
   const { styleId, style } = styling;
   const [look, setLook] = useState(() => savedLook(items, today, styleId));
   const [failed, setFailed] = useState(false);
@@ -242,10 +243,20 @@ function TodayLook({ items, wardrobeStatus, styling, today, onReload, onGo }) {
   return (
     <section className="home-card home-look" aria-labelledby="home-look-title">
       <div className="home-card-head">
-        <h2 id="home-look-title" className="home-h2">
-          Today’s look
-        </h2>
-        {pieces.length > 0 && <span className="home-tag">{style && !worn ? style.label : styleTag(pieces)}</span>}
+        <ScreenLink
+          to="account"
+          onGo={onGo}
+          className={`home-avatar ${avatar ? "" : "empty"}`}
+          aria-label={avatar ? "Your avatar, wearing this look: edit" : "Make your avatar"}
+        >
+          {avatar ? <Avatar avatar={avatar} outfit={pieces} animate /> : <span>Make your avatar</span>}
+        </ScreenLink>
+        <div className="home-look-title">
+          <h2 id="home-look-title" className="home-h2">
+            Today’s look
+          </h2>
+          {pieces.length > 0 && <span className="home-tag">{style && !worn ? style.label : styleTag(pieces)}</span>}
+        </div>
       </div>
       {body}
       <p className={`home-message ${swapping ? "" : "home-sr"}`} aria-live="polite">
@@ -389,7 +400,7 @@ function Rack({ items, wardrobeStatus, onOpenItem, onGo }) {
   );
 }
 
-export default function Home({ items, wardrobeStatus, styling, onReload, onGo, onOpenItem, onPlan }) {
+export default function Home({ items, wardrobeStatus, styling, avatar, onReload, onGo, onOpenItem, onPlan }) {
   const today = useToday();
   const weekday = parseISODate(today).toLocaleDateString(undefined, { weekday: "long" });
   // Remount the look when the day, the style or the wardrobe changes.
@@ -404,8 +415,8 @@ export default function Home({ items, wardrobeStatus, styling, onReload, onGo, o
           </h1>
           <h1 className="home-title home-wide">What are you wearing today?</h1>
         </div>
-        <ScreenLink to="account" onGo={onGo} className="home-account home-narrow" aria-label="Account">
-          <NavIcon name="account" className="home-account-icon" />
+        <ScreenLink to="account" onGo={onGo} className="home-account home-narrow" aria-label={avatar ? "Your avatar" : "Make your avatar"}>
+          {avatar ? <Avatar avatar={avatar} crop="head" /> : <NavIcon name="account" className="home-account-icon" />}
         </ScreenLink>
       </header>
       <TodayLook
@@ -413,6 +424,7 @@ export default function Home({ items, wardrobeStatus, styling, onReload, onGo, o
         items={items}
         wardrobeStatus={wardrobeStatus}
         styling={styling}
+        avatar={avatar}
         today={today}
         onReload={onReload}
         onGo={onGo}

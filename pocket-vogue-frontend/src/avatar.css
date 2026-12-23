@@ -1,0 +1,106 @@
+/* Pixel avatar: the canvas is 32×32 (22×22 for faces) and scaled up in CSS,
+   in whole multiples so every pixel stays square. */
+.avatar { display: block; width: 96px; height: 96px; image-rendering: pixelated; }
+
+/* ---------- On the home screen ---------- */
+.home-look .home-card-head { justify-content: flex-start; gap: 16px; }
+.home-avatar { flex: 0 0 96px; height: 96px; border-radius: 18px; overflow: hidden; text-decoration: none; }
+.home-avatar.empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border: 1px dashed var(--ctp-subtext0);
+  color: var(--ctp-mauve);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+}
+.home-look-title { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.home-account { overflow: hidden; }
+.home-account .avatar { width: 44px; height: 44px; flex-shrink: 0; }
+
+/* ---------- Character select ---------- */
+.avatar-screen {
+  --font-pixel: 'Pixelify Sans', 'Courier New', monospace;
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: calc(28px + env(safe-area-inset-top)) 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.avatar-title { font-family: var(--font-pixel); font-size: 32px; font-weight: 600; line-height: 1.1; }
+.avatar-intro { margin-top: 8px; font-size: 14px; line-height: 1.5; color: var(--ctp-subtext0); }
+.avatar-stage { display: flex; flex-direction: column; align-items: center; gap: 24px; padding-top: 4px; }
+/* Square corners with the corner pixel missing, like a game window. */
+.avatar-play {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  box-shadow: 0 -4px 0 var(--ctp-text), 0 4px 0 var(--ctp-text), -4px 0 0 var(--ctp-text), 4px 0 0 var(--ctp-text);
+}
+.avatar-play:focus-visible { outline-offset: 8px; }
+.avatar.big { width: 256px; height: 256px; }
+.avatar-actions { display: flex; gap: 16px; }
+.pixel-btn {
+  min-height: 44px;
+  padding: 0 12px;
+  white-space: nowrap;
+  border: 0;
+  background: var(--ctp-surface1);
+  color: var(--ctp-text);
+  font: 500 18px var(--font-pixel);
+  cursor: pointer;
+  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.3), 0 -4px 0 var(--ctp-crust), 0 4px 0 var(--ctp-crust), -4px 0 0 var(--ctp-crust), 4px 0 0 var(--ctp-crust);
+}
+.pixel-btn.primary { background: var(--ctp-mauve); color: var(--ctp-crust); }
+.pixel-btn:active { padding-top: 4px; box-shadow: inset 0 4px 0 rgba(0, 0, 0, 0.3), 0 -4px 0 var(--ctp-crust), 0 4px 0 var(--ctp-crust), -4px 0 0 var(--ctp-crust), 4px 0 0 var(--ctp-crust); }
+.avatar-options { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
+.avatar-group { border: 0; min-width: 0; }
+.avatar-group legend { margin-bottom: 10px; padding: 0; font: 500 20px var(--font-pixel); }
+.avatar-swatches { display: flex; flex-wrap: wrap; gap: 10px; }
+.avatar-swatches button {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  cursor: pointer;
+  box-shadow: inset -4px -4px 0 rgba(0, 0, 0, 0.22), inset 4px 4px 0 rgba(255, 255, 255, 0.18);
+}
+.avatar-swatches button[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--ctp-base), 0 0 0 4px var(--ctp-text); }
+.avatar-faces { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 12px; }
+.avatar-faces button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 10px 4px 8px;
+  border: 0;
+  background: var(--ctp-surface0);
+  color: var(--ctp-subtext1);
+  font-size: 12px;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.avatar-faces button[aria-pressed="true"] {
+  color: var(--ctp-text);
+  box-shadow: 0 -4px 0 var(--ctp-mauve), 0 4px 0 var(--ctp-mauve), -4px 0 0 var(--ctp-mauve), 4px 0 0 var(--ctp-mauve);
+}
+.avatar-faces .avatar { width: 66px; height: 66px; }
+.avatar-faces .avatar.scene { width: 64px; height: 64px; }
+.avatar-note { font-size: 13px; line-height: 1.5; color: var(--ctp-subtext0); }
+
+@media (hover: hover) {
+  .avatar-faces button:not([aria-pressed="true"]):hover { background: var(--ctp-surface1); }
+}
+@media (min-width: 900px) {
+  .avatar-screen { display: grid; grid-template-columns: 296px minmax(0, 1fr); gap: 32px 48px; align-items: start; padding: 32px clamp(20px, 4vw, 56px) 56px; }
+  .avatar-screen header, .avatar-note { grid-column: 1 / -1; }
+  .avatar-title { font-size: 44px; }
+  .avatar-stage { position: sticky; top: 32px; }
+  .avatar.big { width: 288px; height: 288px; }
+}

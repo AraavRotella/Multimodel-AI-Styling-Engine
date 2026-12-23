@@ -46,7 +46,7 @@ export default function AppNav({ active, onGo }) {
       </span>
       <div className="appnav-links">
         {LINKS.map(link)}
-        {link({ id: "account", label: "Account" })}
+        {link({ id: "account", label: "Avatar" })}
         <ScreenLink
           to="upload"
           onGo={onGo}
